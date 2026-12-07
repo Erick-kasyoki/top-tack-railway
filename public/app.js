@@ -151,7 +151,7 @@ async function init(){
  if(SITE.mpesa){const o=$('#kmp');if(o){o.hidden=false;o.disabled=false}}
  D=['All',...SITE.depts];applyContent();
  document.title=SITE.name+' | Safety gear and workwear';
- $('#fn').textContent=SITE.name;
+ $('#fn').textContent=SITE.name;document.querySelectorAll('.cn').forEach(e=>e.textContent=SITE.name);
  const tel=SITE.phone?'tel:'+SITE.phone.replace(/[^+\d]/g,''):'';
  if(SITE.phone){$('#ph').href=tel;$('#phn').textContent=SITE.phone;$('#ph').hidden=false;$('#fph').href=tel;$('#fph').textContent=SITE.phone;$('#fwa').href='https://wa.me/'+waNum();$('#wafab').href='https://wa.me/'+waNum()}
  if(SITE.phone2){$('#fph2').href=telOf(SITE.phone2);$('#fph2').textContent=SITE.phone2;$('#fph2').hidden=false}
