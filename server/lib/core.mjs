@@ -62,11 +62,14 @@ function dbApi(c) {
     await dbOpen(c);
     const q = translate(c, sql);
     if (!/^\s*(select|with|pragma)\b/i.test(q)) c._dirty = true;
+    const dml = /^\s*(insert|update|delete|replace)\b/i.test(q);
     let st;
     try {
       st = c._db.prepare(q); if (p.length) st.bind(p.map(pgVal));
       const rows = []; while (st.step()) rows.push(fixRow(st.getAsObject()));
-      return { rows, rowCount: c._db.getRowsModified() };
+      const rowCount = c._db.getRowsModified();
+      if (dml && rowCount > 0) c._changed = true; // only real data changes wake the browsers (a no-op UPDATE must not)
+      return { rows, rowCount };
     } catch (e) { throw dbErr(e); } finally { if (st) st.free(); }
   };
   c.run = run;
@@ -75,9 +78,10 @@ function dbApi(c) {
   c.val = async (s, p) => { const r = (await run(s, p)).rows[0]; return r ? Object.values(r)[0] : null; };
   c.exec = async (s, p) => (await run(s, p)).rowCount;
   c.tx = async fn => {
+    const was = !!c._changed;
     await run('BEGIN');
     try { const r = await fn(); await run('COMMIT'); return r; }
-    catch (e) { try { await run('ROLLBACK'); } catch (_) {} throw e; }
+    catch (e) { try { await run('ROLLBACK'); } catch (_) {} c._changed = was; throw e; }
   };
 }
 

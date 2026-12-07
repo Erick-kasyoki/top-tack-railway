@@ -206,6 +206,7 @@ ${reqDialog(true)}
   });
 
   // show / hide with the tab bar
+  window.addEventListener('tt:live', () => { if (!document.hidden && !panel.hidden && !document.querySelector('dialog[open]')) load().catch(() => {}); });
   tabs.addEventListener('click', ev => {
     const b = ev.target.closest('[data-t]'); if (!b) return;
     panel.hidden = b.dataset.t !== 'l';

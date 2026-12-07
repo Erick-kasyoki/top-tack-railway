@@ -110,7 +110,7 @@ document.addEventListener('click',async ev=>{
  else if(o=='mp'){$('#od').close();mpesaOpen(+t.dataset.id,+t.dataset.amt,'')}
  else if(o=='orders'){
   if(!user){rmode(false);$('#ad').showModal();return}
-  try{const r=await api('orders');$('#ol').innerHTML=r.length?r.map(x=>`<div class="or"><span>#${x.id} · ${e(x.at)} · ${e(x.status)} · ${x.items} item${x.items==1?'':'s'}${x.mpesa_due?`<br><button type="button" class="btn red" data-o="mp" data-id="${x.id}" data-amt="${x.total}">Pay ${m(x.total)} with M-Pesa</button>`:''}${x.status=='confirmed'||x.status=='dispatched'||x.status=='delivered'?(x.paid?' · <b class="pdok">Paid ✓</b>':x.pay_due?'<br><b class="pdue">Please pay '+m(x.total)+' to Till Number '+e(x.till)+'</b><br><small>M-PESA › Lipa na M-PESA › Buy Goods and Services. We dispatch once payment is confirmed.</small>':''):''}</span><b>${m(x.total)}</b></div>`).join(''):'<p>No orders yet.</p>';$('#od').showModal()}catch(x){toast(x.message)}
+  try{const r=await api('orders');$('#ol').innerHTML=r.length?r.map(x=>`<div class="or"><span>#${x.id} · ${e(x.at)} · ${e(x.status)} · ${x.items} item${x.items==1?'':'s'}${x.mpesa_due?`<br><button type="button" class="btn red" data-o="mp" data-id="${x.id}" data-amt="${x.total}">Pay ${m(x.total)} with M-Pesa</button>`:''}${x.status=='confirmed'||x.status=='dispatched'||x.status=='delivered'?(x.paid?' · <b class="pdok">Paid ✓</b>':x.pay_due?'<br><b class="pdue">Please pay '+m(x.total)+' to Till Number '+e(x.till)+'</b><br><small>M-PESA › Lipa na M-PESA › Buy Goods and Services. We dispatch once payment is confirmed.</small>':''):''}</span><b>${m(x.total)}</b></div>`).join(''):'<p>No orders yet.</p>';if(!$('#od').open)$('#od').showModal()}catch(x){toast(x.message)}
  }
 });
 document.addEventListener('keydown',ev=>{if(ev.key=='Escape'){cl();$$('.dd.open').forEach(x=>x.classList.remove('open'))}});
@@ -170,6 +170,13 @@ async function init(){
  // Best Sellers follow what the admin picks: re-read when the visitor returns to the tab and every 5 minutes.
  setInterval(()=>{if(!document.hidden)loadBest()},3e5);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBest()});
+ // live: products, stock, best sellers and "My orders" follow the shop without a refresh
+ window.addEventListener('tt:live',()=>{
+  if(document.querySelector('dialog[open]:not(#od)'))return;
+  loadBest();
+  if(!q||!document.activeElement||document.activeElement.id!='q')rg();
+  if($('#od').open&&user){const b=document.querySelector('[data-o=orders]');if(b)b.click()}
+ });
 }
 init();
 

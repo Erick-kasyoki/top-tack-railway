@@ -1,7 +1,10 @@
 // Sales Management (POS): port of app/modules/sales/SalesController.php.
 // Every sale, payment, return and cancellation runs in one transaction together with the stock change and is logged in sale_audit.
 // Completed sales are never deleted. Workers see only their own sales; returns, cancellations and overselling are admin-only.
-import { out, rawOut, post, str, int, num, mbSub, cfg, cx, csvCell, uid, role, admin, staff, mv, validDate, todayStr } from '../core.mjs';
+import { out, rawOut, post, str, int, num, mbSub, cfg, cx, csvCell, uid, role, admin, staff, mv, validDate, todayStr, rnd, nfAdd, nfMoney } from '../core.mjs';
+import { syncPaidOrders } from './autosale.mjs';
+import { qtCreate, qtTerms } from './quotes.mjs';
+import { addDays } from '../helpers.mjs';
 
 const METHODS = ['M-Pesa', 'Cash', 'Bank transfer', 'Card'];
 const cents = v => Math.round(num(v) * 100);
@@ -103,7 +106,7 @@ export const routes = {
     if (paidC > 0 && !METHODS.includes(method)) out({ error: 'Choose a payment method.' }, 422);
     const allow = !!I.allow_oversell; if (allow && !isAdmin) out({ error: 'Only an administrator can sell more than the stock.' }, 403);
 
-    let sid, no;
+    let sid, no, total0 = 0;
     await c.tx(async () => {
       const P = {};
       for (const p of await c.all(`SELECT id,name,sku,price,stock FROM products WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id`, ids)) P[+p.id] = p;
@@ -125,6 +128,7 @@ export const routes = {
         rows[i].d += share; rows[i].net = rows[i].g - rows[i].d;
       }
       const disc = lineDisc + extra, taxable = sub - disc, tax = Math.round(taxable * rate / 100), total = taxable + tax;
+      total0 = total;
       if (paidC > total) out({ error: 'The amount paid is more than the sale total.' }, 422);
       if (paidC < total && cust === '') out({ error: 'Enter the customer’s name for a part-paid or unpaid sale.' }, 422);
       no = prefix(c) + String(+(await c.val('SELECT COALESCE(MAX(id),0)+1 FROM sales'))).padStart(6, '0');
@@ -144,11 +148,12 @@ export const routes = {
       await c.run('INSERT INTO sale_audit(sale_id,user_id,action,detail) VALUES(?,?,?,?)', [sid, me, 'created', `${no}: ${ids.length} product(s), total ${dmoney(total)}, paid ${dmoney(paidC)}` + (paidC > 0 ? ' by ' + method : '')]);
       if (oversold) await c.run('INSERT INTO sale_audit(sale_id,user_id,action,detail) VALUES(?,?,?,?)', [sid, me, 'stock override', mbSub('Sold more than the stock: ' + short.join('; '), 0, 500)]);
     });
+    await nfAdd(c, 'staff', null, 'sale_new', 'Sale ' + no + ' recorded', (cust || 'Walk-in') + ' · ' + nfMoney(c, dmoney(total0)) + (paidC > 0 ? ' · ' + method : ' · unpaid'), 'tab:sl');
     out({ id: sid, receipt_no: no });
   },
 
   async s_list(c) {
-    await staff(c);
+    await staff(c); await syncPaidOrders(c);
     const [w, p] = await filters(c, query(c));
     const r = (await c.all(SEL + ' ' + w + ' ORDER BY s.id DESC LIMIT 300', p)).map(row);
     out({ sales: r, limited: r.length >= 300 });
@@ -179,6 +184,7 @@ export const routes = {
       await c.run('INSERT INTO sale_payments(sale_id,amount,method,reference,user_id) VALUES(?,?,?,?,?)', [sale.id, dmoney(amt), m, ref, me]);
       await c.run('INSERT INTO sale_audit(sale_id,user_id,action,detail) VALUES(?,?,?,?)', [sale.id, me, 'payment', dmoney(amt) + ' by ' + m + (ref !== '' ? ` (${ref})` : '')]);
     });
+    await nfAdd(c, 'staff', null, 'sale_pay', 'Payment of ' + nfMoney(c, dmoney(amt)) + ' on a sale', m + (ref !== '' ? ' (' + ref + ')' : ''), 'tab:sl');
     out({ ok: true });
   },
 
@@ -219,6 +225,32 @@ export const routes = {
     out({ ...r, ok: true });
   },
 
+  // a quotation for a sale that was made: same customer and lines, with a private link the customer can open, print, accept or decline
+  async s_quote(c) {
+    post(c); await staff(c); const me = await uid(c);
+    const sale = await load(c, int(c.in.id));
+    if (!sale) out({ error: 'Sale not found.' }, 404);
+    const note = 'Quotation for sale ' + sale.receipt_no;
+    let q = await c.one('SELECT id,number,token FROM quotations WHERE notes=? ORDER BY id LIMIT 1', [note]), made = false;
+    if (!q) {
+      const items = (await c.all('SELECT product_id,name,qty,unit_price FROM sale_items WHERE sale_id=? ORDER BY id', [sale.id]))
+        .map(i => ({ product_id: i.product_id === null ? null : +i.product_id, description: mbSub(i.name, 0, 200), qty: +i.qty, unit_price: N(i.unit_price) }));
+      if (!items.length) out({ error: 'This sale has no items.' }, 422);
+      const today = todayStr(c), days = Math.max(1, int(cfg(c, 'QUOTE_VALID_DAYS', 30)) || 30);
+      await c.tx(async () => {
+        q = await qtCreate(c, {
+          customer_name: sale.customer_name || 'Walk-in customer', customer_company: '', customer_email: '', customer_phone: sale.customer_phone || '', customer_address: '',
+          subject: 'Quotation for sale ' + sale.receipt_no, issue_date: today, valid_until: addDays(today, days), tax_rate: sale.tax_rate,
+          discount: cents(sale.discount), subtotal: cents(sale.subtotal), tax: cents(sale.tax), total: cents(sale.total), // qtCreate takes cents, like qtClean
+          notes: note, terms: qtTerms(c), items,
+        }, 'sent', me);
+      });
+      made = true;
+      await nfAdd(c, 'staff', null, 'quote_new', 'Quotation ' + q.number + ' created', 'For sale ' + sale.receipt_no + ' · ' + nfMoney(c, sale.total), 'tab:q');
+    }
+    out({ ok: true, id: +q.id, number: q.number, token: q.token, url: '/quote.php?t=' + q.token, created: made });
+  },
+
   // ---- reports (admin sees the whole shop, a worker only their own sales) ----
   async s_report(c) {
     await staff(c); const today = todayStr(c);
@@ -230,7 +262,7 @@ export const routes = {
 
   // dashboard cards: today, this month, top sellers, unpaid balances
   async s_summary(c) {
-    await staff(c); const today = todayStr(c);
+    await staff(c); await syncPaidOrders(c); const today = todayStr(c);
     const day = await reportData(c, today, today, c.get('cashier')), month = await reportData(c, today.slice(0, 8) + '01', today, c.get('cashier'));
     out({ scope: (await own(c)) ? 'mine' : 'all', today: { net: day.totals.net, n: day.totals.n }, month: { net: month.totals.net, n: month.totals.n, units: month.totals.units },
       outstanding: month.totals.outstanding, top: month.top.slice(0, 3) });

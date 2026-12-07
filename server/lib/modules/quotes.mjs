@@ -30,7 +30,7 @@ function qtClean(d) {
     notes: mbSub(t('notes'), 0, 1000), terms: mbSub(t('terms'), 0, 1500), items: x.items };
 }
 const qtNumber = c => nextNo(c, 'quotations', cfg(c, 'QUOTE_PREFIX', 'QUO-'));
-async function qtCreate(c, cl, status, by) {
+export async function qtCreate(c, cl, status, by) {
   const number = await qtNumber(c), tok = rnd(16);
   await c.run('INSERT INTO quotations(number,token,status,customer_name,customer_company,customer_email,customer_phone,customer_address,subject,issue_date,valid_until,tax_rate,discount,subtotal,tax,total,notes,terms,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     [number, tok, status, cl.customer_name, cl.customer_company, cl.customer_email, cl.customer_phone, cl.customer_address, cl.subject, cl.issue_date, cl.valid_until, cl.tax_rate, moneyStr(cl.discount), moneyStr(cl.subtotal), moneyStr(cl.tax), moneyStr(cl.total), cl.notes, cl.terms, by]);
