@@ -3,6 +3,7 @@
 import { out, post, str, int, mbSub, cfg, validDate, todayStr, rnd, uid, staff, nfAdd, throttle, failTry } from '../core.mjs';
 import { Bad, cents, moneyStr, addDays, nextNo, mhMail, adminMail } from '../helpers.mjs';
 import { docClean, docItems, invClean, invCreate } from './invoices.mjs';
+import { quoteBackfill } from './autoquote.mjs';
 
 const DEFAULT_TERMS = 'Prices are in the currency shown and valid until the date above.\nPayment: cash on delivery or on pickup unless agreed otherwise.\nDelivery time is confirmed when you accept this quotation.';
 const qtSql = c => `SELECT q.*,CASE WHEN q.status='sent' AND q.valid_until<'${todayStr(c)}' THEN 'expired' ELSE q.status END AS qstatus,i.number AS invoice_number FROM quotations q LEFT JOIN invoices i ON i.id=q.invoice_id`;
@@ -43,7 +44,7 @@ const bad = x => { if (x instanceof Bad) out({ error: x.message }, 422); throw x
 
 export const routes = {
   async q_list(c) {
-    await staff(c);
+    await staff(c); await quoteBackfill(c); // confirmed orders and sales without a quotation get one here
     const r = (await c.all(qtSql(c) + ' ORDER BY q.id DESC LIMIT 500')).map(qtRow), month = todayStr(c).slice(0, 7);
     const t = { requests: 0, drafts: 0, open_n: 0, open_value: 0, won_month: 0, won_n: 0 };
     for (const x of r) {
