@@ -26,7 +26,7 @@
 <form id="rf2" hidden><label>Your name<input id="rn2" placeholder="Your name" required maxlength="80" autocomplete="name"></label><label>Email<input id="re2" placeholder="Email" type="email" required autocomplete="username"></label><label>Password (8+ characters)<input id="rp2" placeholder="Password (8+ characters)" type="password" minlength="8" required autocomplete="new-password"></label>
 <label id="rcw" hidden>Admin setup code<input id="rc2" placeholder="Admin setup code" autocomplete="off"></label><p class="hint" id="rh"></p><p id="ae2" role="alert" style="color:#de1c24;font-weight:600"></p><button class="btn n">Create admin account</button><div class="dpw"><span class="dpv" aria-hidden="true"></span><label>Profile photo (optional)<input type="file" id="rph2" accept="image/jpeg,image/png,image/webp,image/gif"></label></div></form></div></section>
 <section id="adm" hidden>
-<div class="tabs"><button class="chip on" data-t="p">Products</button><button class="chip" data-t="i">Inventory <span class="nbd" id="nb" hidden></span></button><button class="chip" data-t="v">Invoices</button><button class="chip" data-t="o">Orders <span class="nbd" id="ob" hidden></span></button><button class="chip" data-t="w">Workers</button><button class="chip" data-t="c">Customers</button><button class="chip" data-t="a">Admins</button><button class="chip" data-t="s">Settings</button></div>
+<div class="tabs"><button class="chip on" data-t="p">Products</button><button class="chip" data-t="i">Inventory <span class="nbd" id="nb" hidden></span></button><button class="chip" data-t="v">Invoices</button><button class="chip" data-t="o">Orders <span class="nbd" id="ob" hidden></span></button><button class="chip" data-t="w">Workers</button><button class="chip" data-t="c">Customers</button><button class="chip" data-t="a">Admins</button><button class="chip" data-t="q">Social posts</button><button class="chip" data-t="s">Settings</button></div>
 <div id="pp"><div class="tl"><button class="btn n" id="np">+ Add product</button><button class="btn" id="imp">Import</button><button class="btn" id="exp">Export</button><button class="btn" id="bp">Change prices in bulk</button><button class="btn" id="rdp">Rename a department</button><button class="btn dgo" id="dap">Delete all products</button></div><p class="hint" id="bsn"></p><div class="ow"><table class="tb" id="pt"></table></div></div>
 <div id="ii" hidden>
 <div class="kp" id="kp"></div>
@@ -44,12 +44,13 @@
 <p class="hint">New invoices are created and marked as sent automatically on each date. They are created when you open this tab, or by app/cron_invoices.php if you schedule it (see the README).</p>
 <div class="ow"><table class="tb" id="vr"></table></div>
 </div>
-<div id="oo" hidden><div class="tl"><span class="chips2" id="of"></span></div><div class="ow"><table class="tb" id="ot"></table></div></div>
+<div id="oo" hidden><div class="tl"><button class="btn n" id="nco">+ New order from WhatsApp / Facebook / Instagram / email</button><span class="chips2" id="of"></span></div><div id="ibx"></div><div class="ow"><table class="tb" id="ot"></table></div></div>
 <div id="ww" hidden><div class="tl"><button class="btn n" id="nw">+ Add worker</button></div>
 <p class="hint">You add workers here by name and email. Then the worker opens <b>worker.html</b> (<a href="worker.html" target="_blank">open it</a>), chooses <b>Sign up</b> and creates their own password. Only emails you add here can sign up. After that the worker signs in at worker.html and sees the orders customers place, can take an order and move it along (confirmed, dispatched, delivered), and can update stock. Workers cannot change prices, delete products, see costs or invoices, or manage other workers. Switch an account off to block it at once.</p>
 <div class="ow"><table class="tb" id="wt"></table></div></div>
 <div id="cc" hidden><div class="tl"><input id="cs" type="search" placeholder="Search customers by name, email or phone" aria-label="Search customers"></div><p class="hint">Customers sign up in the store. Here you can edit their details, set a new password, block them or delete them. Deleting a customer also deletes their orders.</p><div class="ow"><table class="tb" id="ct"></table></div></div>
 <div id="aa" hidden><div class="tl"><button class="btn n" id="na">+ Add admin</button></div><p class="hint">Admins can do everything. You cannot switch off or delete your own account, and at least one admin must always stay active.</p><div class="ow"><table class="tb" id="at"></table></div></div>
+<div id="qq" hidden><p class="hint">Posts shown to customers when they tap the Instagram, Facebook, WhatsApp or Jiji button on the shop. Link a product and customers can order straight from the post. Those orders appear in Orders, marked "via Instagram" etc.</p><div class="tl"><button class="btn n" id="qn">+ Add post</button></div><div class="ow"><table class="tb" id="qt"></table></div></div>
 <div id="ss" hidden><div style="max-width:520px;margin-bottom:18px"><h3 class="h3">Backup</h3><p class="hint">Download a copy of the whole database (products, orders, customers, workers, stock, settings). Do this regularly and keep the file safe.</p><button class="btn" type="button" id="bk">Download backup</button></div><form id="sf" style="max-width:520px"><h3 class="h3">Store details</h3><p class="hint">These show on the store and on invoices. Saving here overrides config.php.</p>
 <label>Store name<input name="SITE_NAME" required maxlength="80"></label><label>Phone<input name="SITE_PHONE" maxlength="40"></label><label>Second phone (shown in Contact Us)<input name="SITE_PHONE2" maxlength="40" placeholder="+254 746 525398"></label><label>Email<input name="SITE_EMAIL" type="email" maxlength="120"></label><label>Address (shown on invoices)<input name="SITE_ADDRESS" maxlength="300"></label><label>Currency symbol<input name="CURRENCY" maxlength="8"></label><label>Shop locations on the store map<textarea name="MAP_BRANCHES" rows="5" maxlength="1500" placeholder="Main Branch | Mogadishu Road, Nairobi | -1.2833 | 36.8167" style="width:100%;font:inherit"></textarea></label><p class="hint">One shop per line: Name | Address | latitude | longitude. To get the numbers, open Google Maps, right-click the exact spot, and click the two numbers at the top of the menu to copy them. Leave empty to hide the map.</p>
 <h3 class="h3">Quotations</h3><label>Quotation number prefix<input name="QUOTE_PREFIX" maxlength="12"></label><label>Days a quotation stays valid<input name="QUOTE_VALID_DAYS" type="number" min="1" max="365"></label><label>Default terms &amp; conditions (printed on every quotation)<textarea name="QUOTE_TERMS" rows="4" maxlength="1500" placeholder="Leave empty to use the built-in terms"></textarea></label>
@@ -84,6 +85,16 @@
 <p id="rde" role="alert" style="color:#de1c24;font-weight:600"></p><button class="btn n w">Reset password</button><div id="rdr" class="pwr" hidden></div><button type="button" class="lk" id="rdx">Close</button></form></dialog>
 <dialog id="cp"><form id="cf"><h2>Change your password</h2><label>Current password<input name="current" type="password" required autocomplete="current-password"></label><label>New password (8+ characters)<input name="new" type="password" minlength="8" required autocomplete="new-password"></label>
 <p id="cpe" role="alert" style="color:#de1c24;font-weight:600"></p><button class="btn n w">Change password</button><button type="button" class="lk" id="cpx">Cancel</button></form></dialog>
+<dialog id="nd" class="wide"><form id="nf"><h2>New order from a chat or email</h2><input type="hidden" name="inbox_id">
+<div class="g2"><label>Came from<select name="channel"><option value="whatsapp">WhatsApp</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="email">Email</option><option value="jiji">Jiji</option><option value="jumia">Jumia</option><option value="phone">Phone call</option></select></label><label>Customer name<input name="name" required maxlength="120"></label><label>Phone<input name="phone" maxlength="40"></label><label>Delivery address<input name="address" maxlength="300" placeholder="can be added later"></label><label>Payment<input name="payment" maxlength="60" placeholder="e.g. M-Pesa, Cash on delivery"></label></div>
+<label>Note<input name="note" maxlength="500"></label>
+<h3 class="h3">Items (stock is taken off automatically)</h3><div id="nli"></div><button type="button" class="lk" id="nla">+ Add another product</button>
+<p id="nm" style="color:#555"></p><p id="ne" role="alert" style="color:#de1c24;font-weight:600"></p>
+<button class="btn n w">Create order</button><button type="button" class="lk" id="ncx">Cancel</button></form></dialog>
+<dialog id="qd2" class="wide"><form id="qf2"><h2 id="qdt">Add post</h2><input type="hidden" name="id">
+<div class="g2"><label>Shown under<select name="channel"><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="whatsapp">WhatsApp</option><option value="jiji">Jiji</option><option value="jumia">Jumia</option><option value="email">Email</option></select></label><label>Product customers can order<select name="product_id"></select></label><label>Link to the original post (optional)<input name="url" maxlength="300" placeholder="https://instagram.com/p/..."></label><label>Picture (optional, https link or img/file.jpg; the product picture is used if blank)<input name="image" maxlength="300"></label></div>
+<label>Caption<textarea name="caption" rows="3" maxlength="600"></textarea></label><label><input type="checkbox" name="active" checked style="width:auto"> Show to customers</label>
+<p id="qe" role="alert" style="color:#de1c24;font-weight:600"></p><button class="btn n w">Save post</button><button type="button" class="btn w" id="qdel" style="margin-top:8px">Delete post</button><button type="button" class="lk" id="qx">Cancel</button></form></dialog>
 <dialog id="od" class="wide"><form id="of2"><h2 id="odt">Edit order</h2><input type="hidden" name="id">
 <div class="g2"><label>Customer name<input name="name" required maxlength="120"></label><label>Phone<input name="phone" maxlength="40"></label><label>Address<input name="address" required maxlength="300"></label><label>Payment<input name="payment" maxlength="60"></label><label>Status<select name="status"></select></label><label>Handled by<select name="assigned_to"></select></label></div>
 <label>Note<input name="note" maxlength="500"></label>
@@ -169,18 +180,20 @@ async function lp(){
  $('#pt').innerHTML='<tr><th>Item</th><th>Department</th><th>Price</th><th>Stock</th><th>Best seller</th><th></th></tr>'+P.map(p=>`<tr><td>${p.emoji} ${e(p.name)}${p.sku?`<br><small>${e(p.sku)}</small>`:''}</td><td>${e(p.dept)}</td><td>${m(p.price)}${p.was?` <s>${m(p.was)}</s>`:''}</td><td><b class="s-${stat(p)}">${p.stock}</b> ${bdg(stat(p))}</td><td><button class="xs" data-bs="${p.id}" aria-pressed="${p.best?'true':'false'}" title="Show this product in Best Sellers on the store">${p.best?'★ Best seller':'☆ Add'}</button></td><td><button class="xs" data-ed="${p.id}">Edit</button> <button class="xs" data-dl="${p.id}">Delete</button></td></tr>`).join('');
  const nb=P.filter(p=>p.best).length;$('#bsn').innerHTML=nb?`<b>Best Sellers on the store:</b> ${nb} of 8 chosen by you (★ in the table). Changes show on the store straight away. <button class="lk" data-bsclear="1">Switch back to automatic picks</button>`:'<b>Best Sellers on the store:</b> automatic (the last 30 days’ top sellers). Press ☆ Add on up to 8 products to choose them yourself.';
  badge()}
+let IB=[];const CH={jumia:'Jumia',jiji:'Jiji',whatsapp:'WhatsApp',facebook:'Facebook',instagram:'Instagram',email:'Email',phone:'Phone call'};
 const OFL=[['open','Open'],['pending','New'],['unassigned','Unassigned'],['delivered','Delivered'],['cancelled','Cancelled'],['all','All']];
 const OPENST=['pending','confirmed','dispatched'];
 function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>x.classList.remove('on'),4500)}
-async function lo(){O=await api('a_orders');if(O.length)LAST=Math.max(LAST||0,...O.map(o=>o.id));do2()}
+async function lo(){O=await api('a_orders');try{IB=await api('a_inbox')}catch(x){IB=[]};if(O.length)LAST=Math.max(LAST||0,...O.map(o=>o.id));do2()}
 function do2(){
+ $('#ibx').innerHTML=IB.length?`<h3 class="h3">Messages waiting to become orders (${IB.length})</h3><div class="ow"><table class="tb"><tr><th>From</th><th>Message</th><th></th></tr>${IB.map(b=>`<tr><td><span class="bd">${e(CH[b.channel]||b.channel)}</span><br>${e(b.sender_name||b.sender)}${b.phone?'<br>'+e(b.phone):''}<br><small>${e(b.at)}</small></td><td>${b.subject?'<b>'+e(b.subject)+'</b><br>':''}${e(b.body).slice(0,400)}</td><td><button class="xs" data-ib="${b.id}">Create order</button><br><button class="xs" data-ibd="${b.id}">Dismiss</button></td></tr>`).join('')}</table></div>`:'';
  const n=O.filter(o=>o.status=='pending').length;$('#ob').hidden=!n;$('#ob').textContent=n;
  $('#of').innerHTML=OFL.map(([k,l])=>`<button class="chip${OF==k?' on':''}" data-of="${k}">${l}</button>`).join('');
  const L=O.filter(o=>OF=='all'||(OF=='open'?OPENST.includes(o.status):OF=='unassigned'?(OPENST.includes(o.status)&&!o.assigned_to):o.status==OF));
  const act=WK.filter(w=>w.active);
  $('#ot').innerHTML='<tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Handled by</th><th>Status</th></tr>'+(L.map(o=>{
   const ws=[...act];if(o.assigned_to&&!act.some(w=>w.id==o.assigned_to))ws.push({id:o.assigned_to,name:(o.assigned_name||'Worker')+' (off)'});
-  return `<tr><td>#${o.id}<br>${e(o.at)}${o.sla?`<br><span class="bd ${o.sla.state=='breached'?'out':o.sla.state=='warning'?'low':'ok'}" title="Share of the order target (working hours only) already used">${o.sla.state=='breached'?'Overdue':o.sla.state=='warning'?'Due soon':'On time'} · ${o.sla.pct}%</span>`:''}</td><td>${e(o.name)}<br>${e(o.phone)}<br>${e(o.address)}${o.note?`<br><i>${e(o.note)}</i>`:''}<br>${e(o.payment)}</td><td>${o.items.map(i=>`${i.qty} × ${e(i.name)}`).join('<br>')}</td><td>${m(o.total)}${o.status=='cancelled'?'':`<br><span class="bd ${o.paid?'ok':'low'}">${o.paid?'Paid':'Awaiting payment'}</span>${o.paid&&o.paid_by_name?`<br><small>Confirmed by ${e(o.paid_by_name)}</small>`:''}${o.paid&&o.mpesa_receipt?`<br><small>M-Pesa ${e(o.mpesa_receipt)}</small>`:''}${o.status=='confirmed'?`<br><button class="xs" data-pay="${o.id}" data-pv="${o.paid?0:1}">${o.paid?'Mark unpaid':'Confirm payment'}</button>`:''}`}</td>
+  return `<tr><td>#${o.id}<br>${e(o.at)}${o.channel&&o.channel!='website'?`<br><span class="bd">via ${e(CH[o.channel]||o.channel)}</span>`:''}${o.sla?`<br><span class="bd ${o.sla.state=='breached'?'out':o.sla.state=='warning'?'low':'ok'}" title="Share of the order target (working hours only) already used">${o.sla.state=='breached'?'Overdue':o.sla.state=='warning'?'Due soon':'On time'} · ${o.sla.pct}%</span>`:''}</td><td>${e(o.name)}<br>${e(o.phone)}<br>${e(o.address)}${o.note?`<br><i>${e(o.note)}</i>`:''}<br>${e(o.payment)}</td><td>${o.items.map(i=>`${i.qty} × ${e(i.name)}`).join('<br>')}</td><td>${m(o.total)}${o.status=='cancelled'?'':`<br><span class="bd ${o.paid?'ok':'low'}">${o.paid?'Paid':'Awaiting payment'}</span>${o.paid&&o.paid_by_name?`<br><small>Confirmed by ${e(o.paid_by_name)}</small>`:''}${o.paid&&o.mpesa_receipt?`<br><small>M-Pesa ${e(o.mpesa_receipt)}</small>`:''}${o.status=='confirmed'?`<br><button class="xs" data-pay="${o.id}" data-pv="${o.paid?0:1}">${o.paid?'Mark unpaid':'Confirm payment'}</button>`:''}`}</td>
   <td><select data-as="${o.id}" aria-label="Assign order ${o.id}"><option value="0">Unassigned</option>${ws.map(w=>`<option value="${w.id}"${w.id==o.assigned_to?' selected':''}>${e(w.name)}</option>`).join('')}</select>${o.updated_at?`<br><small>Updated ${e(o.updated_at)}${o.updated_by_name?' by '+e(o.updated_by_name):''}</small>`:''}</td>
   <td><select data-st="${o.id}">${ST.map(s=>`<option${s==o.status?' selected':''}>${s}</option>`).join('')}</select>${o.status=='cancelled'?'':`<br><button class="xs" data-oi="${o.id}">Invoice</button>`}<br><button class="xs" data-oe="${o.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6">No orders here.</td></tr>')}
 async function lw(){WK=await api('w_list');
@@ -194,6 +207,14 @@ async function poll(){
   else{$('#ob').hidden=!c.pending;$('#ob').textContent=c.pending}
  }catch(x){}}
 setInterval(poll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+// live: the server says something changed -> re-read the tab that is open (skipped while a form or dialog is being used)
+window.addEventListener('tt:live',async()=>{
+ if(!ME||ME.role!='admin'||document.hidden)return;
+ try{await poll()}catch(x){}
+ const a=document.activeElement;if(document.querySelector('dialog[open]')||(a&&/^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)))return;
+ const t=(document.querySelector('.tabs .chip.on[data-t]')||{dataset:{}}).dataset.t;
+ try{if(t=='o')await lo();else if(t=='i')await li();else if(t=='p')await lp();else if(t=='w')await lw();else if(t=='v')await lv();else if(t=='c')await lc();else if(t=='a')await la()}catch(x){}
+});
 function badge(){const n=P.filter(p=>stat(p)!='ok').length;$('#nb').hidden=!n;$('#nb').textContent=n}
 async function li(){
  const [d,M]=await Promise.all([api('a_inventory'),api('a_movements')]);I=d;di();
@@ -259,7 +280,7 @@ document.addEventListener('click',async ev=>{
  if(t.dataset.wr){const w=WK.find(x=>x.id==t.dataset.wr),f=$('#rf3');f.reset();f.elements.id.value=w.id;$('#rdt').textContent='Reset password: '+w.name;$('#rde').textContent='';$('#rdr').hidden=true;$('#rpw').value=gen();$('#rpw').type='text';$('#rd').showModal();return}
  if(t.dataset.wa){const w=WK.find(x=>x.id==t.dataset.wa);if(w.active&&!confirm('Switch off '+w.name+'? They are signed out at once and cannot sign in until you switch them back on.'))return;try{await api('w_active',{id:w.id,active:!w.active});await lw();do2()}catch(x){alert(x.message)}return}
  if(t.dataset.wdel){const w=WK.find(x=>x.id==t.dataset.wdel);if(!confirm('Delete '+w.name+'? Their orders stay but become unassigned. To keep the account but block sign-in, use Switch off instead.'))return;try{await api('w_delete',{id:w.id});await lw();await lo()}catch(x){alert(x.message)}return}
- if(t.dataset.t){const T=t.dataset.t;for(const[k,id]of Object.entries({p:'#pp',i:'#ii',v:'#vv',o:'#oo',w:'#ww',c:'#cc',a:'#aa',s:'#ss'}))$(id).hidden=T!=k;document.querySelectorAll('.tabs .chip[data-t]').forEach(c=>c.classList.toggle('on',c==t));if(T=='o')lo();if(T=='w')lw().catch(x=>alert(x.message));if(T=='v')lv().catch(x=>alert(x.message));if(T=='i')li().catch(x=>alert(x.message));if(T=='p')lp();if(T=='c')lc().catch(x=>alert(x.message));if(T=='a')la().catch(x=>alert(x.message));if(T=='s')ls().catch(x=>alert(x.message));return}
+ if(t.dataset.t){const T=t.dataset.t;for(const[k,id]of Object.entries({p:'#pp',i:'#ii',v:'#vv',o:'#oo',q:'#qq',w:'#ww',c:'#cc',a:'#aa',s:'#ss'}))$(id).hidden=T!=k;document.querySelectorAll('.tabs .chip[data-t]').forEach(c=>c.classList.toggle('on',c==t));if(T=='o')lo();if(T=='q')lq().catch(x=>alert(x.message));if(T=='w')lw().catch(x=>alert(x.message));if(T=='v')lv().catch(x=>alert(x.message));if(T=='i')li().catch(x=>alert(x.message));if(T=='p')lp();if(T=='c')lc().catch(x=>alert(x.message));if(T=='a')la().catch(x=>alert(x.message));if(T=='s')ls().catch(x=>alert(x.message));return}
  if(t.dataset.f){IF=t.dataset.f;di();$('#it').scrollIntoView({block:'nearest'});return}
  if(t.dataset.k){kdlg(t.dataset.pid,t.dataset.k);return}
  if(t.dataset.h){try{const M=await api('a_movements',null,'&product_id='+t.dataset.h);$('#mh').textContent='Stock activity: '+(I.items.find(x=>x.id==t.dataset.h)||{}).name;mt(M);$('#mh').scrollIntoView()}catch(x){alert(x.message)}return}
@@ -327,6 +348,16 @@ async function adminClick(t){
  try{
   if(t.dataset.pay){await api('a_paid',{id:+t.dataset.pay,paid:t.dataset.pv=='1'});toast(t.dataset.pv=='1'?'Payment confirmed.':'Marked unpaid.');await lo();return true}
   if(t.dataset.oe){await openOrder(t.dataset.oe);return true}
+  if(t.id=='nco'){newOrder();return true}
+  if(t.id=='qn'){await editPost();return true}
+  if(t.dataset.qe){await editPost(QP.find(x=>x.id==t.dataset.qe));return true}
+  if(t.id=='qx'){dlg('#qd2',0);return true}
+  if(t.id=='qdel'){const id=+$('#qf2').elements.id.value;if(id&&confirm('Delete this post?')){await api('a_post_delete',{id});dlg('#qd2',0);await lq()}return true}
+  if(t.dataset.ib){const b=IB.find(x=>x.id==t.dataset.ib);newOrder(b);return true}
+  if(t.dataset.ibd){await api('a_inbox_done',{id:+t.dataset.ibd});await lo();return true}
+  if(t.id=='nla'){nline();return true}
+  if(t.id=='ncx'){dlg('#nd',0);return true}
+  if(t.dataset.nrm){t.closest('.nl').remove();ntot();return true}
   if(t.id=='ox'){dlg('#od',0);return true}
   if(t.id=='odel'){if(!OE)return true;const live=OE.status!='cancelled';if(!confirm('Delete order #'+OE.id+' for good?'+(live?' Its stock will be put back on the shelf.':'')))return true;
    await api('a_order_delete',{id:OE.id});dlg('#od',0);toast('Order deleted.');await lo();await lp();if(I)li().catch(()=>{});return true}
@@ -345,6 +376,22 @@ async function adminClick(t){
  }catch(x){alert(x.message);return true}
  return false}
 document.addEventListener('input',ev=>{if(ev.target.closest('#oit'))oeTot();if(ev.target.id=='cs'){CQ=ev.target.value;dc()}});
+let QP=[];
+async function lq(){QP=await api('a_posts');$('#qt').innerHTML='<tr><th>Where</th><th>Post</th><th>Product</th><th></th></tr>'+(QP.map(p=>`<tr><td>${e(CH[p.channel]||p.channel)}${p.active?'':'<br><small>hidden</small>'}</td><td>${e(p.caption).slice(0,160)}</td><td>${e(p.pname||'-')}</td><td><button class="xs" data-qe="${p.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="4">No posts yet. Press + Add post.</td></tr>')}
+async function editPost(p){if(!P.length)await lp();const f=$('#qf2');f.reset();$('#qe').textContent='';f.elements.product_id.innerHTML='<option value="0">(none: display only)</option>'+P.map(x=>`<option value="${x.id}">${e(x.name)} · ${m(x.price)}</option>`).join('');
+ $('#qdt').textContent=p?'Edit post':'Add post';$('#qdel').hidden=!p;if(p){f.elements.id.value=p.id;f.elements.channel.value=p.channel;f.elements.product_id.value=p.product_id||0;f.elements.url.value=p.url||'';f.elements.image.value=p.image||'';f.elements.caption.value=p.caption||'';f.elements.active.checked=!!p.active}dlg('#qd2',1)}
+$('#qf2').onsubmit=async ev=>{ev.preventDefault();$('#qe').textContent='';const d=Object.fromEntries(new FormData(ev.target));d.id=+d.id||0;d.product_id=+d.product_id||0;d.active=!!ev.target.elements.active.checked;
+ try{await api('a_post_save',d);dlg('#qd2',0);toast('Post saved.');await lq()}catch(x){$('#qe').textContent=x.message}};
+function nline(pid,q){const d=document.createElement('div');d.className='nl';d.style.cssText='display:flex;gap:8px;margin:6px 0';
+ d.innerHTML=`<select data-np style="flex:1">${P.map(p=>`<option value="${p.id}"${p.id==pid?' selected':''}>${e(p.name)} · ${m(p.price)} (${p.stock} in stock)</option>`).join('')}</select><input data-nq type="number" min="1" max="10000" value="${q||1}" style="width:80px" aria-label="Quantity"><button type="button" class="xs" data-nrm="1">Remove</button>`;
+ d.oninput=ntot;$('#nli').appendChild(d);ntot()}
+function ntot(){let t=0;document.querySelectorAll('#nli .nl').forEach(r=>{const p=P.find(x=>x.id==r.querySelector('[data-np]').value);t+=(p?p.price:0)*(+r.querySelector('[data-nq]').value||0)});$('#nm').textContent='Total: '+m(t)}
+async function newOrder(b){if(!P.length)await lp();const f=$('#nf');f.reset();$('#ne').textContent='';$('#nli').innerHTML='';
+ if(b){f.elements.inbox_id.value=b.id;f.elements.channel.value=b.channel;f.elements.name.value=b.sender_name||'';f.elements.phone.value=b.phone||'';f.elements.note.value=('Message: '+(b.subject?b.subject+' - ':'')+b.body).replace(/\s+/g,' ').slice(0,480)}
+ nline();dlg('#nd',1)}
+$('#nf').onsubmit=async ev=>{ev.preventDefault();$('#ne').textContent='';const d=Object.fromEntries(new FormData(ev.target));d.inbox_id=+d.inbox_id||0;
+ d.items=[...document.querySelectorAll('#nli .nl')].map(r=>({product_id:+r.querySelector('[data-np]').value,qty:+r.querySelector('[data-nq]').value}));
+ try{const r=await api('a_order_create',d);dlg('#nd',0);toast('Order #'+r.order_id+' created.');await lo();await lp()}catch(x){$('#ne').textContent=x.message}};
 $('#of2').onsubmit=async ev=>{ev.preventDefault();$('#oe').textContent='';const f=ev.target,d=Object.fromEntries(new FormData(f));
  d.id=+d.id;d.assigned_to=+d.assigned_to;
  if(OE.status!='cancelled')d.items=[...document.querySelectorAll('#oit tr[data-i]')].map(r=>({id:+r.dataset.i,qty:+r.querySelector('[data-q]').value,unit_price:+r.querySelector('[data-p]').value}));
@@ -457,4 +504,4 @@ $('#mt').onclick=async()=>{const r=$('#mtr'),f=$('#sf');r.style.color='';r.textC
  catch(x){r.textContent=x.message;r.style.color='#de1c24'}};
 init();
 </script>
-<script src="expenses.js?v=1"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="leave.js?v=1"></script><script src="invoices.js"></script><script src="quotes.js?v=2"></script><script src="website.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>
+<script src="live.js?v=1"></script><script src="expenses.js?v=1"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="leave.js?v=1"></script><script src="invoices.js"></script><script src="quotes.js?v=2"></script><script src="website.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>

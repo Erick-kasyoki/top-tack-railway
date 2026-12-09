@@ -87,6 +87,19 @@
   dash.addEventListener('click', ev => { if (ev.target.closest('[data-sl-go]')) { ev.stopPropagation(); btn.click(); } });
   const ping = () => { if (!document.hidden && typeof ME !== 'undefined' && ME && (ME.role === 'admin' || ME.role === 'worker')) loadDash(); };
   setInterval(ping, 60000); setTimeout(ping, 2500);
+  // live: dashboard cards, the open sales screen and an open sale update by themselves when anything changes
+  window.addEventListener('tt:live', async () => {
+    if (document.hidden || typeof ME === 'undefined' || !ME || (ME.role !== 'admin' && ME.role !== 'worker')) return;
+    loadDash();
+    if (panel.hidden) return;
+    const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && panel.contains(a);
+    try {
+      if (view === 'hist' && !typing) await loadHist();
+      else if (view === 'rep' && !typing) await loadRep();
+      else if (view === 'new' && !typing) searchNow();
+      if ($('#sl-dt').open && !$('#sl-act').open && cur_sale) await viewSale(cur_sale.id);
+    } catch (x) { /* keep what is on screen */ }
+  });
 
   // ---------- NEW SALE ----------
   function drawPos() {
@@ -291,7 +304,7 @@
       $('#sh-t2').innerHTML = `<tr><th>Receipt</th><th>Date</th>${IS_ADMIN ? '<th>Cashier</th>' : ''}<th>Customer</th><th>Items</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr>` +
         (hist.map(s => `<tr><td><b>${esc(s.receipt_no)}</b></td><td class="nw">${esc(s.at)}</td>${IS_ADMIN ? `<td>${esc(s.cashier)}</td>` : ''}<td>${esc(s.customer_name) || '–'}</td><td>${s.units}</td>
          <td>${money(s.total)}${s.returned > 0 ? `<br><small>returned ${money(s.returned)}</small>` : ''}</td><td>${money(s.paid)}<br><small>${esc(s.method)}</small></td><td>${s.balance > 0 ? '<b class="dn">' + money(s.balance) + '</b>' : money(0)}</td><td>${badge(s)}</td>
-         <td class="ac"><button class="xs" data-sl-view="${s.id}">View</button> <button class="xs" data-sl-rc="${s.id}">Receipt</button></td></tr>`).join('') || `<tr><td colspan="${IS_ADMIN ? 10 : 9}">No sales found.</td></tr>`);
+         <td class="ac"><button class="xs" data-sl-view="${s.id}">View</button> <button class="xs" data-sl-rc="${s.id}">Receipt</button> <button class="xs" data-sl-qt="${s.id}">Quote</button></td></tr>`).join('') || `<tr><td colspan="${IS_ADMIN ? 10 : 9}">No sales found.</td></tr>`);
     } catch (x) { $('#sh-h').textContent = x.message; }
   }
   async function viewSale(id) {
@@ -306,7 +319,7 @@
  <h3 class="h3">Payments</h3><div class="ow"><table class="tb">${x.payments.map(p => `<tr><td>${esc(p.at)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}${p.reference ? ' · ' + esc(p.reference) : ''}</td><td>${esc(p.by || '')}</td></tr>`).join('') || '<tr><td>No payment recorded.</td></tr>'}</table></div>
  ${x.returns.length ? `<h3 class="h3">Returns and refunds</h3><div class="ow"><table class="tb">${x.returns.map(r => `<tr><td>${esc(r.at)}</td><td>${esc(r.items || '')}</td><td>Value ${money(r.value)}<br>Refunded ${money(r.refund)}${r.refund_method ? ' (' + esc(r.refund_method) + ')' : ''}</td><td>${r.restock ? 'Back in stock' : 'Not restocked'}</td><td>${esc(r.reason)}<br><small>${esc(r.by || '')}</small></td></tr>`).join('')}</table></div>` : ''}
  <details><summary>Audit trail</summary><div class="ow"><table class="tb">${x.audit.map(a => `<tr><td class="nw">${esc(a.at)}</td><td>${esc(a.by || '')}</td><td><b>${esc(a.action)}</b> ${esc(a.detail)}</td></tr>`).join('')}</table></div></details>
- <div class="sl-btns"><button class="btn n" data-sl-rc="${x.id}">Receipt / Invoice</button>${x.status !== 'cancelled' && x.balance > 0 ? `<button class="btn" data-sl-pay="${x.id}">Add payment</button>` : ''}
+ <div class="sl-btns"><button class="btn n" data-sl-rc="${x.id}">Receipt / Invoice</button><button class="btn" data-sl-qt="${x.id}">Quotation</button>${x.status !== 'cancelled' && x.balance > 0 ? `<button class="btn" data-sl-pay="${x.id}">Add payment</button>` : ''}
  ${canAdmin && hasLeft ? `<button class="btn" data-sl-ret="${x.id}">Return / refund</button>` : ''}${canAdmin ? `<button class="btn dgo" data-sl-cx="${x.id}">Cancel sale</button>` : ''}</div>`;
     if (!$('#sl-dt').open) $('#sl-dt').showModal();
   }
@@ -408,6 +421,10 @@
       if (t.id === 'sl-newsale') { $('#sl-rc').close(); await go('new'); return; }
       if (d.rm) { receiptMode = d.rm; drawReceipt(); return; }
       if (d.slRc) { await showReceipt(+d.slRc, false); return; }
+      if (d.slQt) { // quotation for a sale: made once, opened in a new tab to print, save as PDF or share
+        const q = await call('s_quote', { id: +d.slQt });
+        window.open(q.url, '_blank', 'noopener'); toast((q.created ? 'Quotation ' : 'Opening quotation ') + q.number); return;
+      }
       if (d.slView) { await viewSale(+d.slView); return; }
       if (t.id === 'sh-go') { await loadHist(); return; }
       if (t.id === 'sh-csv') { downloadCsv(histFilter()); return; }

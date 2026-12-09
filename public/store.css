@@ -139,6 +139,8 @@ a{color:inherit;text-decoration:none}
 .nl{display:flex;gap:6px}.nl input{flex:1;min-width:0;border:1px solid #d1d5db;border-radius:5px;padding:8px 10px;font:inherit;font-size:11.5px}.nl .btn{padding:8px 14px;font-size:12px;border-radius:5px}
 .bar{background:var(--dk);color:#e5e7eb;font-size:11.5px}.bar .in{display:flex;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}.bl{display:flex;gap:22px}.bl a:hover{text-decoration:underline}
 .wafab{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:40}.wafab .ic{width:30px;height:30px}
+.sfab{position:fixed;right:18px;bottom:88px;display:flex;flex-direction:column;gap:12px;z-index:40}.sfab a{width:58px;height:58px;border-radius:50%;color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s}.sfab a[hidden]{display:none}.sfab a:hover,.wafab:hover{transform:scale(1.07)}.sfab .ic{width:30px;height:30px}.emfab{background:#ea4335}.fbfab{background:#1877f2}.igfab{background:linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7)}
+@media(max-width:480px){.sfab{right:14px;bottom:76px;gap:10px}.sfab a,.wafab{width:52px;height:52px}.wafab{right:14px;bottom:14px}}
 /* drawers & dialogs */
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s;z-index:80}
 body.m-menu #ov,body.m-cart #ov{opacity:1;pointer-events:auto}
@@ -205,3 +207,9 @@ dialog.split form{padding:28px;overflow-y:auto}
 
 /* the public store never links back to the admin or worker pages */
 #bk{display:none!important}
+.bar .cprow{padding-top:0;justify-content:center;text-align:center;opacity:.8}.cp{font-size:11px}
+
+.jjfab{background:#74b71b}.jmfab{background:#f68b1e}.emfab{background:#ea4335}
+.socd{max-width:560px;width:calc(100% - 24px)}.socd .sopc{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(128,128,128,.25)}.socd .sopc img,.socd .sopc .pe{width:92px;height:92px;flex:none;border-radius:10px;object-fit:cover;background:rgba(128,128,128,.12);display:grid;place-items:center;font-size:38px}.socd .sopc p{margin:2px 0}.socd .sopc .pb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.socd .sopc .pb a,.socd .sopc .pb button{font:inherit;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none}.socd .sopc .pb .on{background:#ED152A;border-color:#ED152A;color:#fff}.socd form label{display:block;margin:8px 0}.socd form input{width:100%;box-sizing:border-box}
+
+.sfab{gap:9px;bottom:80px}.sfab a{width:50px;height:50px}.sfab .ic{width:26px;height:26px}@media(max-width:480px){.sfab{bottom:70px;gap:8px}.sfab a{width:44px;height:44px}.sfab .ic{width:23px;height:23px}}

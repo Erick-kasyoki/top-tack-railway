@@ -110,7 +110,7 @@ document.addEventListener('click',async ev=>{
  else if(o=='mp'){$('#od').close();mpesaOpen(+t.dataset.id,+t.dataset.amt,'')}
  else if(o=='orders'){
   if(!user){rmode(false);$('#ad').showModal();return}
-  try{const r=await api('orders');$('#ol').innerHTML=r.length?r.map(x=>`<div class="or"><span>#${x.id} · ${e(x.at)} · ${e(x.status)} · ${x.items} item${x.items==1?'':'s'}${x.mpesa_due?`<br><button type="button" class="btn red" data-o="mp" data-id="${x.id}" data-amt="${x.total}">Pay ${m(x.total)} with M-Pesa</button>`:''}${x.status=='confirmed'||x.status=='dispatched'||x.status=='delivered'?(x.paid?' · <b class="pdok">Paid ✓</b>':x.pay_due?'<br><b class="pdue">Please pay '+m(x.total)+' to Till Number '+e(x.till)+'</b><br><small>M-PESA › Lipa na M-PESA › Buy Goods and Services. We dispatch once payment is confirmed.</small>':''):''}</span><b>${m(x.total)}</b></div>`).join(''):'<p>No orders yet.</p>';$('#od').showModal()}catch(x){toast(x.message)}
+  try{const r=await api('orders');$('#ol').innerHTML=r.length?r.map(x=>`<div class="or"><span>#${x.id} · ${e(x.at)} · ${e(x.status)} · ${x.items} item${x.items==1?'':'s'}${x.mpesa_due?`<br><button type="button" class="btn red" data-o="mp" data-id="${x.id}" data-amt="${x.total}">Pay ${m(x.total)} with M-Pesa</button>`:''}${x.status=='confirmed'||x.status=='dispatched'||x.status=='delivered'?(x.paid?' · <b class="pdok">Paid ✓</b>':x.pay_due?'<br><b class="pdue">Please pay '+m(x.total)+' to Till Number '+e(x.till)+'</b><br><small>M-PESA › Lipa na M-PESA › Buy Goods and Services. We dispatch once payment is confirmed.</small>':''):''}</span><b>${m(x.total)}</b></div>`).join(''):'<p>No orders yet.</p>';if(!$('#od').open)$('#od').showModal()}catch(x){toast(x.message)}
  }
 });
 document.addEventListener('keydown',ev=>{if(ev.key=='Escape'){cl();$$('.dd.open').forEach(x=>x.classList.remove('open'))}});
@@ -143,7 +143,7 @@ function applyContent(){
  for(let i=1;i<=4;i++){T('#tr'+i+'t',c['trust'+i+'_t']);T('#tr'+i+'s',c['trust'+i+'_s'])}
  T('#bT',c.best_title);T('#qH',c.quote_h);T('#qP',c.quote_p);T('#qBtn',c.quote_btn);for(let i=1;i<=3;i++)T('#qb'+i,c['quote_b'+i]);
  if(c.quote_img)$('#qImg').src=c.quote_img;
- T('#fTag',c.footer_tag);T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
+ T('#fTag',c.footer_tag);socSet(c);T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
  if(c.hours){const rows=c.hours.split(/\n/).map(l=>l.split('|').map(x=>x.trim())).filter(r=>r.length>1&&r[0]);if(rows.length)$('#hrs').innerHTML=rows.map(r=>`<dt>${e(r[0])}</dt><dd>${e(r[1])}</dd>`).join('')}
 }
 async function init(){
@@ -151,11 +151,11 @@ async function init(){
  if(SITE.mpesa){const o=$('#kmp');if(o){o.hidden=false;o.disabled=false}}
  D=['All',...SITE.depts];applyContent();
  document.title=SITE.name+' | Safety gear and workwear';
- $('#fn').textContent=SITE.name;
+ $('#fn').textContent=SITE.name;document.querySelectorAll('.cname').forEach(e=>e.textContent=SITE.name);
  const tel=SITE.phone?'tel:'+SITE.phone.replace(/[^+\d]/g,''):'';
  if(SITE.phone){$('#ph').href=tel;$('#phn').textContent=SITE.phone;$('#ph').hidden=false;$('#fph').href=tel;$('#fph').textContent=SITE.phone;$('#fwa').href='https://wa.me/'+waNum();$('#wafab').href='https://wa.me/'+waNum()}
  if(SITE.phone2){$('#fph2').href=telOf(SITE.phone2);$('#fph2').textContent=SITE.phone2;$('#fph2').hidden=false}
- if(SITE.email){$('#fem').href='mailto:'+SITE.email;$('#fem').textContent=SITE.email}else $('.em').hidden=true;
+ if(SITE.email){$('#fem').href='mailto:'+SITE.email;$('#fem').textContent=SITE.email;socSet(C())}else $('.em').hidden=true;
  const br=SITE.branches||[];
  if(br.length){
   $('#floc').innerHTML=`<b>${e(br[0].name.replace(/\s*\(.*\)/,''))}</b><br>${e(br[0].address)}`;
@@ -170,6 +170,13 @@ async function init(){
  // Best Sellers follow what the admin picks: re-read when the visitor returns to the tab and every 5 minutes.
  setInterval(()=>{if(!document.hidden)loadBest()},3e5);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBest()});
+ // live: products, stock, best sellers and "My orders" follow the shop without a refresh
+ window.addEventListener('tt:live',()=>{
+  if(document.querySelector('dialog[open]:not(#od)'))return;
+  loadBest();
+  if(!q||!document.activeElement||document.activeElement.id!='q')rg();
+  if($('#od').open&&user){const b=document.querySelector('[data-o=orders]');if(b)b.click()}
+ });
 }
 init();
 
@@ -200,3 +207,34 @@ $('#mgo').onclick=mpesaSend;
 $('#mx').onclick=()=>{mpesaStop();$('#md').close()};
 $('#md').addEventListener('close',mpesaStop);
 $('#kf').elements.payment.addEventListener('change',ev=>{$('#kmw').hidden=ev.target.value!='mpesa'});
+
+// ---- Instagram / Facebook / WhatsApp / Jiji / Jumia / Email: our posts (or items) and ordering from them ----
+var POSTS=[],PRODS=null,SL=[],SOC='',SP=null,SOCL={},
+ SOCN={instagram:'Instagram',facebook:'Facebook',whatsapp:'WhatsApp',jiji:'Jiji',jumia:'Jumia',email:'Email'},
+ SOCI={instagram:'#igfab',facebook:'#fbfab',whatsapp:'#wafab',jiji:'#jjfab',jumia:'#jmfab',email:'#emfab'},
+ SOCD={facebook:'https://www.facebook.com/',instagram:'https://www.instagram.com/',jiji:'https://jiji.co.ke/',jumia:'https://vendorcenter.jumia.com/'};
+function socLink(ch){
+ if(ch=='whatsapp')return 'https://wa.me/'+waNum()+'?text='+encodeURIComponent('Hello, I would like to order: ');
+ if(ch=='email')return 'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent((typeof SITE!='undefined'&&SITE.email)||'info@toptacksafetyshop.co.ke')+'&su='+encodeURIComponent('Order')+'&body='+encodeURIComponent('Hello, I would like to order:\n');
+ return SOCL[ch]||SOCD[ch]}
+function socSet(c){c=c||{};for(const k of['facebook','instagram','jiji','jumia']){const u=String(c[k]||'').trim();if(/^https:\/\//i.test(u))SOCL[k]=u}socSync()}
+function socSync(){for(const ch in SOCI){const a=$(SOCI[ch]);if(a){a.hidden=false;a.href=socLink(ch)}}}
+socSync();
+api('posts').then(r=>{POSTS=r}).catch(()=>{});
+async function socItems(ch){
+ const L=POSTS.filter(p=>p.channel==ch);if(L.length)return {posts:true,list:L};
+ if(!PRODS){try{PRODS=(await api('products')).slice(0,24)}catch(x){PRODS=[]}}
+ return {posts:false,list:PRODS.map(p=>({id:0,channel:ch,caption:p.descr||'',url:'',image:p.image||'',emoji:p.emoji||'📦',product_id:p.id,name:p.name,price:p.price,stock:p.stock}))}}
+async function socList(){const r=await socItems(SOC);SL=r.list;$('#socf').hidden=true;$('#socdl').hidden=false;$('#socdb').hidden=false;$('#socdh').textContent=(r.posts?'Our '+SOCN[SOC]+' posts':'Order via '+SOCN[SOC]);
+ const verb={whatsapp:'Chat with us on WhatsApp',email:'Write to us in Gmail',jiji:'Visit our Jiji page',jumia:'Visit our Jumia page',facebook:'Open our Facebook page',instagram:'Open our Instagram page'}[SOC];
+ $('#socdl').innerHTML=`<a href="${e(socLink(SOC))}" target="_blank" rel="noopener">${verb}</a> · Tap <b>Order this</b> to order here. Your order goes straight to our team.`;
+ $('#socdb').innerHTML=SL.length?SL.map((p,i)=>`<div class="sopc">${p.image?`<img src="${e(p.image)}" alt="" loading="lazy">`:`<div class="pe">${e(p.emoji)}</div>`}<div>${p.caption?`<p>${e(p.caption)}</p>`:''}${p.product_id?`<p><b>${e(p.name)}</b> · ${m(p.price)}${p.stock>0?'':' · out of stock'}</p>`:''}<div class="pb">${p.product_id&&p.stock>0?`<button type="button" class="on" data-sp="${i}">Order this</button>`:''}${p.url?`<a href="${e(p.url)}" target="_blank" rel="noopener">View post</a>`:''}</div></div></div>`).join(''):'<p>Nothing to show yet.</p>'}
+async function socOpen(ch){SOC=ch;if(!$('#socd').open)$('#socd').showModal();$('#socdb').innerHTML='<p>Loading…</p>';await socList()}
+function socTot(){const f=$('#socf');$('#socft').textContent='Total: '+m((SP?.price||0)*Math.max(1,+f.elements.qty.value||1))+' · you pay when we confirm your order.'}
+document.addEventListener('click',ev=>{
+ const a=ev.target.closest('[data-soc]');if(a){ev.preventDefault();socOpen(a.dataset.soc);return}
+ const b=ev.target.closest('[data-sp]');if(b){SP=SL[+b.dataset.sp];const f=$('#socf');f.reset();f.elements.product_id.value=SP.product_id;f.elements.post_id.value=SP.id;f.elements.channel.value=SOC;$('#socfh').textContent='Order: '+SP.name;$('#socfe').textContent='';$('#socdb').hidden=true;$('#socdl').hidden=true;f.hidden=false;socTot();return}
+ if(ev.target.id=='socfb'){socList();return}if(ev.target.id=='socdx')$('#socd').close()});
+$('#socf').addEventListener('input',socTot);
+$('#socf').onsubmit=async ev=>{ev.preventDefault();$('#socfe').textContent='';const d=Object.fromEntries(new FormData(ev.target));d.product_id=+d.product_id;d.post_id=+d.post_id;d.qty=+d.qty||1;
+ try{const r=await api('quick_order',d);$('#socd').close();toast('Order #'+r.order_id+' received. We will contact you shortly.')}catch(x){$('#socfe').textContent=x.message}};
