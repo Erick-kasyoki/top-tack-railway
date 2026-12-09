@@ -73,6 +73,7 @@ const phones=()=>[SITE.phone,SITE.phone2].filter(Boolean);
 const telOf=p=>'tel:'+p.replace(/[^+\d]/g,'');
 const C=()=>SITE.content||{};
 const waNum=()=>((C().whatsapp||SITE.phone)||'+254721373107').replace(/\D/g,'');
+const MARKETPLACE_URLS={jiji:'https://jiji.co.ke/profile?guid=tXcXUivrhje6kPTLw2mQMaDF',jumia:'https://vendorcenter.jumia.com/profile/cab2929e-c472-42b0-8689-41c73b9e1212?step=ShopInformation'};
 const footerBar=document.querySelector('.cprow');
 if(footerBar&&'IntersectionObserver'in window)new IntersectionObserver(([entry])=>document.body.classList.toggle('footer-visible',entry.isIntersecting)).observe(footerBar);
 const FAQ={
@@ -152,6 +153,13 @@ function applyContent(){
   if(a&&/^https:\/\/[^\s"'<>]+$/i.test(u)){a.href=u;a.hidden=false;footerSocialCount++}
  }
  $('#footer-social').hidden=footerSocialCount===0;
+ let marketplaceCount=0;
+ for(const [k,id] of [['jiji','#foot-jiji'],['jumia','#foot-jumia']]){
+  const u=String(c[k]||MARKETPLACE_URLS[k]||'').trim(),a=$(id);
+  if(a&&/^https:\/\/[^\s"'<>]+$/i.test(u)){a.href=u;a.hidden=false;marketplaceCount++}
+ }
+ $('#footer-marketplaces').hidden=marketplaceCount===0;
+ $('#footer-links').hidden=footerSocialCount+marketplaceCount===0;
  for(const[k,id]of[['facebook','#fbfab'],['instagram','#igfab']]){const u=String(c[k]||'').trim();if(/^https:\/\/[^\s"'<>]+$/i.test(u)){$(id).href=u;$(id).hidden=false}}
  T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
  if(c.hours){const rows=c.hours.split(/\n/).map(l=>l.split('|').map(x=>x.trim())).filter(r=>r.length>1&&r[0]);if(rows.length)$('#hrs').innerHTML=rows.map(r=>`<dt>${e(r[0])}</dt><dd>${e(r[1])}</dd>`).join('')}
