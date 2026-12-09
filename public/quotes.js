@@ -176,4 +176,9 @@ ${!i.invoice_id && ['sent', 'accepted', 'draft'].includes(i.status) && i.total >
     try { const c = await api('q_count'); $('#qt-badge').hidden = !c.requests; $('#qt-badge').textContent = c.requests; } catch (x) { /* ignore */ }
   };
   setInterval(ping, 60000); setTimeout(ping, 5000);
+  window.addEventListener('tt:live', () => {
+    if (document.hidden || typeof ME === 'undefined' || !ME) return;
+    ping();
+    if (!panel.hidden && !document.querySelector('dialog[open]')) load().catch(() => {});
+  });
 })();

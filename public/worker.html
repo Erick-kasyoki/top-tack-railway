@@ -98,6 +98,13 @@ async function poll(){
   if(LAST!==null&&c.last_order>LAST){toast('New order received (#'+c.last_order+')');await lo()}
   $('#sb').hidden=!c.low;$('#sb').textContent=c.low}catch(x){}}
 setInterval(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+window.addEventListener('tt:live',async()=>{
+ if(!ME||$('#app').hidden||document.hidden)return;
+ try{await poll()}catch(x){}
+ const a=document.activeElement;if(document.querySelector('dialog[open]')||(a&&/^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)))return;
+ const t=(document.querySelector('.tabs .chip.on[data-t]')||{dataset:{}}).dataset.t;
+ try{if(t=='o')await lo();else if(t=='v'){await li();await lv()}else if(t=='s')await li()}catch(x){}
+});
 // ---- stock ----
 async function li(){const[d,M]=await Promise.all([api('a_inventory'),api('a_movements')]);I=d;P=d.items;di();$('#mh').textContent='Recent stock activity';mt(M)}
 function mt(M){$('#mt').innerHTML='<tr><th>When</th><th>Item</th><th>What</th><th>Change</th><th>Now</th><th>Note</th></tr>'+(M.map(x=>`<tr><td>${e(x.at)}</td><td>${e(x.name)}</td><td>${KD[x.kind]||e(x.kind)}</td><td><b class="${x.qty_change>0?'up':'dn'}">${x.qty_change>0?'+':''}${x.qty_change}</b></td><td>${x.qty_after}</td><td>${e(x.note)}</td></tr>`).join('')||'<tr><td colspan="6">No stock activity yet.</td></tr>')}
@@ -162,4 +169,4 @@ $('#lf').onsubmit=async ev=>{ev.preventDefault();$('#ae').textContent='';try{awa
 $('#cf0').onsubmit=async ev=>{ev.preventDefault();$('#ce0').textContent='';try{await api('change_password',Object.fromEntries(new FormData(ev.target)));init()}catch(x){$('#ce0').textContent=x.message}};
 $('#cf').onsubmit=async ev=>{ev.preventDefault();$('#cpe').textContent='';try{await api('change_password',Object.fromEntries(new FormData(ev.target)));$('#cp').close();toast('Password changed.')}catch(x){$('#cpe').textContent=x.message}};
 init();
-</script><script src="invoices.js"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="quotes.js?v=2"></script><script src="leave.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>
+</script><script src="live.js?v=1"></script><script src="invoices.js"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="quotes.js?v=2"></script><script src="leave.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>

@@ -55,18 +55,21 @@ function dbErr(e) {
 }
 async function dbOpen(c) {
   if (c._db) return;
-  const o = await openDb(); c._db = o.db; c._etag = o.fresh ? null : o.etag; if (o.fresh) c._dirty = true;
+  const o = await openDb(); c._db = o.db; c._etag = o.fresh ? null : o.etag; if (o.fresh || o.migrated) c._dirty = true;
 }
 function dbApi(c) {
   const run = async (sql, p = []) => {
     await dbOpen(c);
     const q = translate(c, sql);
     if (!/^\s*(select|with|pragma)\b/i.test(q)) c._dirty = true;
+    const dml = /^\s*(insert|update|delete|replace)\b/i.test(q);
     let st;
     try {
       st = c._db.prepare(q); if (p.length) st.bind(p.map(pgVal));
       const rows = []; while (st.step()) rows.push(fixRow(st.getAsObject()));
-      return { rows, rowCount: c._db.getRowsModified() };
+      const rowCount = c._db.getRowsModified();
+      if (dml && rowCount > 0) c._changed = true; // only real data changes wake the browsers (a no-op UPDATE must not)
+      return { rows, rowCount };
     } catch (e) { throw dbErr(e); } finally { if (st) st.free(); }
   };
   c.run = run;
@@ -75,9 +78,10 @@ function dbApi(c) {
   c.val = async (s, p) => { const r = (await run(s, p)).rows[0]; return r ? Object.values(r)[0] : null; };
   c.exec = async (s, p) => (await run(s, p)).rowCount;
   c.tx = async fn => {
+    const was = !!c._changed;
     await run('BEGIN');
     try { const r = await fn(); await run('COMMIT'); return r; }
-    catch (e) { try { await run('ROLLBACK'); } catch (_) {} throw e; }
+    catch (e) { try { await run('ROLLBACK'); } catch (_) {} c._changed = was; throw e; }
   };
 }
 
@@ -162,7 +166,7 @@ export async function makeCtx(req, context) {
   dbApi(c); SECRET = await sessionSecret();
   readSession(c);
   if (c.method === 'POST' && String(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
-    try { const j = JSON.parse(await req.text()); c.in = j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { c.in = {}; }
+    try { c.rawBody = await req.text(); const j = JSON.parse(c.rawBody); c.in = j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { c.in = {}; }
   }
   await settings(c);
   return c;
@@ -304,7 +308,7 @@ export function mapBranches(c) {
 }
 export const CONTENT_KEYS = { hero_t1: 60, hero_t2: 60, hero_sub: 200, hero_btn1: 40, hero_btn2: 40, hero_s1: 40, hero_s2: 40, hero_img1: 300, hero_img2: 300, hero_img3: 300, hero_img4: 300,
   trust1_t: 50, trust1_s: 90, trust2_t: 50, trust2_s: 90, trust3_t: 50, trust3_s: 90, trust4_t: 50, trust4_s: 90, best_title: 60, all_title: 60,
-  quote_h: 90, quote_p: 300, quote_btn: 40, quote_b1: 40, quote_b2: 40, quote_b3: 40, quote_img: 300, hours: 400, footer_tag: 120, news_blurb: 160, search_ph: 80, whatsapp: 40,
+  quote_h: 90, quote_p: 300, quote_btn: 40, quote_b1: 40, quote_b2: 40, quote_b3: 40, quote_img: 300, hours: 400, footer_tag: 120, news_blurb: 160, search_ph: 80, whatsapp: 40, facebook: 200, instagram: 200, jiji: 200,
   faq_about: 1200, faq_ship: 1200, faq_ret: 1200, faq_pay: 1200, faq_bulk: 1200 };
 export function contentGet(c) {
   let j; try { j = JSON.parse(String(cfg(c, 'SITE_CONTENT', ''))); } catch (e) { j = null; }
@@ -318,6 +322,7 @@ export async function contentSave(c, inp) {
     if (k.endsWith('_img') && v !== '' && !imgOk(v)) out({ error: 'A photo path or web address isn’t valid. Use the Upload button, or a path like img/logo.png.' }, 422);
     if (k === 'hours' && v !== '') for (const ln of v.split(/\r?\n/)) if (ln.trim() !== '' && ln.split('|').length < 2) out({ error: 'Opening hours: write each line like  Mon – Fri: | 8:00 AM - 5:00 PM' }, 422);
     if (k === 'whatsapp' && v !== '' && v.replace(/\D/g, '').length < 9) out({ error: 'The WhatsApp number looks too short. Use the international form, like +254 721 373107.' }, 422);
+    if ((k === 'facebook' || k === 'instagram' || k === 'jiji') && v !== '' && !/^https:\/\/[^\s"'<>]+$/i.test(v)) out({ error: 'The ' + (k === 'facebook' ? 'Facebook' : k === 'jiji' ? 'Jiji' : 'Instagram') + ' link must start with https://, like https://' + (k === 'jiji' ? 'jiji.co.ke' : k + '.com') + '/yourname' }, 422);
     o[k] = mbSub(v, 0, len);
   }
   await c.run('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=EXCLUDED.v', ['SITE_CONTENT', JSON.stringify(o)]);
@@ -373,8 +378,8 @@ export async function notifyOrder(c, oid) {
   const cur = cfg(c, 'CURRENCY', '$');
   const lines = items.map(r => `  ${r.qty} x ${r.name} @ ${cur}${numberFormat(r.unit_price)} = ${cur}${numberFormat(r.qty * num(r.unit_price))}`);
   const base = String(cfg(c, 'SITE_URL', '')).replace(/\/$/, '') || `${c.url.protocol}//${c.url.host}`;
-  const body = `New order #${o.id}\r\n\r\nCustomer: ${o.name}\r\nPhone: ${o.phone}\r\nEmail: ${o.cemail}\r\nAddress: ${o.address}\r\nPayment: ${o.payment}\r\n` + (o.note ? `Note: ${o.note}\r\n` : '') + `\r\nItems:\r\n${lines.join('\r\n')}\r\n\r\nTotal: ${cur}${numberFormat(o.total)}\r\n\r\nManage this order: ${base}/admin.html\r\n`;
-  await mailSend(c, to, `New order #${o.id} - ${o.name} - ${cur}${numberFormat(o.total)}`, body, o.cemail);
+  const body = `New order #${o.id}\r\n\r\nCustomer: ${o.name}\r\nPhone: ${o.phone}\r\nEmail: ${o.cemail.endsWith('.invalid') ? '(none, ordered via ' + o.channel + ')' : o.cemail}\r\nAddress: ${o.address}\r\nPayment: ${o.payment}\r\n` + (o.note ? `Note: ${o.note}\r\n` : '') + `\r\nItems:\r\n${lines.join('\r\n')}\r\n\r\nTotal: ${cur}${numberFormat(o.total)}\r\n\r\nManage this order: ${base}/admin.html\r\n`;
+  await mailSend(c, to, `New order #${o.id} - ${o.name} - ${cur}${numberFormat(o.total)}`, body, o.cemail.endsWith('.invalid') ? undefined : o.cemail);
 }
 // Runs after the response when the platform allows it, so a slow mail server never holds up an order.
 export function later(c, fn) { (c._later ||= []).push(fn); }

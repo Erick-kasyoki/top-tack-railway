@@ -206,5 +206,6 @@
     } catch (x) { /* a failed check (network blip, chat tables not installed yet) is ignored: the button stays where it is */ }
   }
   setInterval(badgeTick, 5000); setTimeout(badgeTick, 1500);
+  window.addEventListener('tt:live', () => { if (document.hidden) return; badgeTick(); if (open) tick(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) badgeTick(); });
 })();
