@@ -158,13 +158,13 @@ export const routes = {
     await staff(c);
     const r = await c.all(`SELECT o.id,(o.paid_at IS NOT NULL) AS paid,to_char(o.paid_at,'YYYY-MM-DD HH24:MI') AS paid_at,pb.name AS paid_by_name,
       (SELECT receipt FROM mpesa_payments m WHERE m.order_id=o.id AND m.status='success' AND NOT m.needs_review ORDER BY m.id DESC LIMIT 1) AS mpesa_receipt,
-      o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
+      o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.source,o.ext_ref,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
       to_char(o.updated_at,'YYYY-MM-DD HH24:MI') AS updated_at,to_char(o.created_at,'YYYY-MM-DD HH24:MI') AS at,extract(epoch from o.created_at)::bigint AS ts,
       (SELECT COALESCE(json_agg(json_build_object('name',i.name,'qty',i.qty)),'[]'::json) FROM order_items i WHERE i.order_id=o.id) AS items
       FROM orders o LEFT JOIN users aw ON aw.id=o.assigned_to LEFT JOIN users ub ON ub.id=o.updated_by LEFT JOIN users pb ON pb.id=o.paid_by ORDER BY o.id DESC LIMIT 200`).catch(async e => {
       if (e.code !== '42P01') throw e; // mpesa_payments not created yet: same query without the M-Pesa column
       return c.all(`SELECT o.id,(o.paid_at IS NOT NULL) AS paid,to_char(o.paid_at,'YYYY-MM-DD HH24:MI') AS paid_at,pb.name AS paid_by_name,NULL AS mpesa_receipt,
-        o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
+        o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.source,o.ext_ref,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
         to_char(o.updated_at,'YYYY-MM-DD HH24:MI') AS updated_at,to_char(o.created_at,'YYYY-MM-DD HH24:MI') AS at,extract(epoch from o.created_at)::bigint AS ts,
         (SELECT COALESCE(json_agg(json_build_object('name',i.name,'qty',i.qty)),'[]'::json) FROM order_items i WHERE i.order_id=o.id) AS items
         FROM orders o LEFT JOIN users aw ON aw.id=o.assigned_to LEFT JOIN users ub ON ub.id=o.updated_by LEFT JOIN users pb ON pb.id=o.paid_by ORDER BY o.id DESC LIMIT 200`);

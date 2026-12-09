@@ -83,7 +83,7 @@ function do2(){
  const L=O.filter(o=>OF=='all'||(OF=='mine'?mine(o):OF=='new'?nw(o):OF=='open'?WOPEN.includes(o.status):o.status=='delivered'));
  $('#ol').innerHTML=L.map(o=>{
   const my=o.assigned_to==ME.id,free=!o.assigned_to,done=o.status=='delivered'||o.status=='cancelled';
-  return `<article class="oc${my?' mine':''}${free&&!done?' new':''}"><div><h3>Order #${o.id} · ${m(o.total)}</h3><small>${e(o.at)} · ${e(o.payment)}</small>${o.status=='cancelled'?'':` <span class="bd ${o.paid?'ok':'low'}">${o.paid?'Paid':'Awaiting payment'}</span>${o.paid&&o.mpesa_receipt?` <small>M-Pesa ${e(o.mpesa_receipt)}</small>`:''}`}<br>${o.items.map(i=>`${i.qty} × ${e(i.name)}`).join('<br>')}</div>
+  return `<article class="oc${my?' mine':''}${free&&!done?' new':''}"><div><h3>Order #${o.id} · ${m(o.total)}</h3><small>${e(o.at)} · ${e(o.payment)}${o.source&&o.source!='website'?' · <b>via '+e(o.source)+'</b>':''}</small>${o.status=='cancelled'?'':` <span class="bd ${o.paid?'ok':'low'}">${o.paid?'Paid':'Awaiting payment'}</span>${o.paid&&o.mpesa_receipt?` <small>M-Pesa ${e(o.mpesa_receipt)}</small>`:''}`}<br>${o.items.map(i=>`${i.qty} × ${e(i.name)}`).join('<br>')}</div>
   <div><b>${e(o.name)}</b><br><a href="tel:${e(o.phone.replace(/[^+\d]/g,''))}">${e(o.phone)}</a><br>${e(o.address)}${o.note?`<br><i>${e(o.note)}</i>`:''}</div>
   <div class="ft"><span>${free?'<b>Nobody has this order yet</b>':my?'<b>Yours</b>':'Handled by '+e(o.assigned_name||'another worker')}</span>
   ${free&&!done?`<button class="btn n" data-take="${o.id}">Take this order</button>`:''}${my&&!done?`<button class="xs" data-give="${o.id}">Give back</button>`:''}

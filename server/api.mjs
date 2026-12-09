@@ -9,9 +9,10 @@ import { routes as invoices } from './lib/modules/invoices.mjs';
 import { routes as quotes } from './lib/modules/quotes.mjs';
 import { routes as hr } from './lib/modules/hr.mjs';
 import { routes as chat } from './lib/modules/chat.mjs';
+import { routes as channels } from './lib/modules/channels.mjs';
 import { invoicePage, quotePage } from './lib/pages.mjs';
 
-const TABLE = { ...shop, ...staff, ...mpesa, ...sales, ...invoices, ...quotes, ...hr, ...chat };
+const TABLE = { ...shop, ...staff, ...mpesa, ...sales, ...invoices, ...quotes, ...hr, ...chat, ...channels };
 
 async function attempt(req, context) {
   let c;
