@@ -8,8 +8,8 @@ import crypto from 'node:crypto';
 import { out, rawOut, post, str, int, num, mbSub, money2, staff, admin, uid, mv, nfAdd, nfMoney, notifyOrder, later, throttle, failTry } from '../core.mjs';
 
 const env = (k, d = '') => String(process.env[k] ?? d).trim();
-export const CHANNELS = { whatsapp: 'WhatsApp', facebook: 'Facebook', instagram: 'Instagram', email: 'Email', phone: 'Phone call', jiji: 'Jiji', jumia: 'Jumia' };
-const POST_CH = ['instagram', 'facebook', 'whatsapp', 'jiji', 'jumia', 'email'];
+export const CHANNELS = { whatsapp: 'WhatsApp', facebook: 'Facebook', instagram: 'Instagram', email: 'Email', phone: 'Phone call', jiji: 'Jiji' };
+const POST_CH = ['instagram', 'facebook', 'whatsapp', 'jiji'];
 const okUrl = u => u === '' || /^https:\/\/[^\s"'<>]+$/i.test(u);
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y); };
 
@@ -125,7 +125,7 @@ export const routes = {
     const p = await c.one('SELECT name FROM products WHERE id=?', [pid]); if (!p) out({ error: 'That product is no longer available.' }, 404);
     const post_ = int(c.in.post_id) ? await c.val('SELECT caption FROM posts WHERE id=?', [int(c.in.post_id)]) : null;
     const r = await placeOrder(c, { channel, sender: phone, name, phone, address, items: [{ product_id: pid, qty }],
-      note: mbSub(post_ ? `Ordered from our ${CHANNELS[channel]} post: ${String(post_).replace(/\s+/g, ' ')}` : `Ordered through our ${CHANNELS[channel]} button on the website`, 0, 500) });
+      note: mbSub(`Ordered from our ${CHANNELS[channel]} post${post_ ? ': ' + String(post_).replace(/\s+/g, ' ') : ''}`, 0, 500) });
     out({ order_id: r.order_id, total: r.total });
   },
   async a_posts(c) {
@@ -135,7 +135,7 @@ export const routes = {
   async a_post_save(c) {
     post(c); await admin(c);
     const id = int(c.in.id), channel = str(c, 'channel'), url = str(c, 'url'), image = str(c, 'image'), pid = int(c.in.product_id);
-    if (!POST_CH.includes(channel)) out({ error: 'Choose Instagram, Facebook, WhatsApp, Jiji, Jumia or Email.' }, 422);
+    if (!POST_CH.includes(channel)) out({ error: 'Choose Instagram, Facebook, WhatsApp or Jiji.' }, 422);
     if (!okUrl(url)) out({ error: 'The link to the original post must start with https://' }, 422);
     if (image !== '' && !/^(https:\/\/[^\s"'<>]+|img\/[\w\-./]+)$/i.test(image)) out({ error: 'The picture must be an https:// link or a file in the img folder.' }, 422);
     if (pid && (await c.val('SELECT id FROM products WHERE id=?', [pid])) === null) out({ error: 'Unknown product.' }, 422);

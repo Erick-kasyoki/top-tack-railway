@@ -22,7 +22,7 @@
       ['quote_b1', 'Point 1', 't', 'Bulk discounts'], ['quote_b2', 'Point 2', 't', 'Fast delivery'], ['quote_b3', 'Point 3', 't', 'Custom branding'], ['quote_img', 'Banner photo', 'i', 'img/shop-front.jpg']]],
     ['Footer and contact', [
       ['hours', 'Opening hours (one per line: Day | Time)', 'a', 'Mon – Fri: | 8:00 AM - 5:00 PM\nSaturday: | 8:00 AM - 2:00 PM\nSunday: | Closed'],
-      ['whatsapp', 'WhatsApp number (blank = the main phone)', 't', '+254 721 373107'], ['facebook', 'Facebook page link (blank = button hidden)', 't', 'https://facebook.com/yourpage'], ['jumia', 'Jumia shop link (blank = vendorcenter.jumia.com)', 't', 'https://vendorcenter.jumia.com'], ['jiji', 'Jiji shop link (blank = button hidden)', 't', 'https://jiji.co.ke/your-shop'], ['instagram', 'Instagram profile link (blank = button hidden)', 't', 'https://instagram.com/yourhandle'],
+      ['whatsapp', 'WhatsApp number (blank = the main phone)', 't', '+254 721 373107'], ['facebook', 'Facebook page link (blank = button hidden)', 't', 'https://facebook.com/yourpage'], ['jiji', 'Jiji shop link (blank = button hidden)', 't', 'https://jiji.co.ke/your-shop'], ['instagram', 'Instagram profile link (blank = button hidden)', 't', 'https://instagram.com/yourhandle'],
       ['footer_tag', 'Footer slogan', 't', 'Quality Safety Gear. Safer Workplaces.'], ['news_blurb', 'Newsletter text', 't', 'Get the latest deals and safety tips.']]],
     ['Pop-up pages (blank lines start a new paragraph)', [
       ['faq_about', 'About Us', 'a', 'We supply genuine PPE, workwear, safety footwear, gloves, signs, tools and branding for businesses, institutions and individuals.\n\nVisit us in Nairobi or order online for delivery.'],

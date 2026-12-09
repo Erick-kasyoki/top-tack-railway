@@ -42,6 +42,6 @@ function sendOrders() {
 Admin > **Social posts** > + Add post. Choose where it shows (Instagram, Facebook, WhatsApp or Jiji), write a caption, link a product
 and (optionally) paste the link to the original post. On the shop, tapping that channel's round button opens a panel with those posts.
 **Order this** asks for name, phone, address and quantity (no account needed) and creates an order marked "via Instagram" etc. in Admin > Orders.
-All six round buttons (Email/Gmail, Jumia, Jiji, Facebook, Instagram, WhatsApp) are always visible and open this panel. If a channel has no posts yet, the panel lists your products so customers can still order, and the order is marked with that channel.
-The panel's top link opens your page (set the real links in Admin > Website; until then it uses jiji.co.ke, vendorcenter.jumia.com, facebook.com and instagram.com). Email opens a Gmail compose window to your shop email.
+If a channel has no posts yet, its button simply opens your page/chat as before.
+The Jiji button appears once you add your Jiji link in Admin > Website, or add a Jiji post.
 Posts are added by you; the shop does not pull them from Instagram, Facebook or Jiji by itself (Jiji has no public feed to read).
