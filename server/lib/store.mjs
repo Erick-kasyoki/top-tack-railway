@@ -4,7 +4,11 @@ import initSqlJs from 'sql.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { EventEmitter } from 'node:events';
 import { SCHEMA } from './schema.mjs';
+
+// Live updates: every saved change that really altered data is announced here; server.mjs pushes it to open browsers (GET /events).
+export const bus = new EventEmitter(); bus.setMaxListeners(0);
 
 export const DATA_DIR = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.resolve('data');
 export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
@@ -33,6 +37,7 @@ export async function saveDb(c) {
   fs.writeFileSync(tmp, bytes);
   fs.renameSync(tmp, DB_FILE);
   cache = bytes; version++;
+  if (c._changed) { c._changed = false; bus.emit('change', version); }
 }
 
 // Cookie-signing secret: SESSION_SECRET if set, otherwise a random one kept in the data folder.

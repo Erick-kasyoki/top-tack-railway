@@ -4,6 +4,7 @@
 // Credentials come from Railway variables (never from the settings table, so they cannot be read through Admin > Settings). See README-RAILWAY.md.
 import crypto from 'node:crypto';
 import { out, post, str, int, num, mbSub, cfg, tillNo, uid, role, need, nfAdd, nfMoney } from '../core.mjs';
+import { safeSync } from './autosale.mjs';
 
 const env = (k, d = '') => String(process.env[k] ?? d).trim();
 const K = () => ({ env: env('MPESA_ENV', 'sandbox'), key: env('MPESA_CONSUMER_KEY'), secret: env('MPESA_CONSUMER_SECRET'), shortcode: env('MPESA_SHORTCODE'), passkey: env('MPESA_PASSKEY'),
@@ -110,6 +111,7 @@ async function settle(c, checkoutId, code, desc, meta) {
     await nfAdd(c, 'staff', null, 'order_paid', 'M-Pesa payment needs review: order #' + oid, nfMoney(c, paid) + ref + ' received but ' + why + '. Check it in M-Pesa and refund or apply it by hand.', 'tab:o');
     return;
   }
+  await safeSync(c, oid, { method: 'M-Pesa', ref: receipt || '' }); // paid order -> sale, straight away
   if (cu) await nfAdd(c, '', cu, 'mine_paid', 'Payment received for order #' + oid + '. Thank you!', 'M-Pesa' + (receipt ? ' code ' + receipt : '') + '. Your order will be dispatched shortly.', 'orders');
   await nfAdd(c, 'staff', null, 'order_paid', 'M-Pesa payment received for order #' + oid, nfMoney(c, paid) + ref, 'tab:o');
 }
