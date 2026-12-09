@@ -205,3 +205,4 @@ dialog.split form{padding:28px;overflow-y:auto}
 
 /* the public store never links back to the admin or worker pages */
 #bk{display:none!important}
+.bar .cprow{padding-top:0;justify-content:center;text-align:center;opacity:.8}.cp{font-size:11px}

@@ -194,6 +194,14 @@ async function poll(){
   else{$('#ob').hidden=!c.pending;$('#ob').textContent=c.pending}
  }catch(x){}}
 setInterval(poll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+// live: the server says something changed -> re-read the tab that is open (skipped while a form or dialog is being used)
+window.addEventListener('tt:live',async()=>{
+ if(!ME||ME.role!='admin'||document.hidden)return;
+ try{await poll()}catch(x){}
+ const a=document.activeElement;if(document.querySelector('dialog[open]')||(a&&/^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)))return;
+ const t=(document.querySelector('.tabs .chip.on[data-t]')||{dataset:{}}).dataset.t;
+ try{if(t=='o')await lo();else if(t=='i')await li();else if(t=='p')await lp();else if(t=='w')await lw();else if(t=='v')await lv();else if(t=='c')await lc();else if(t=='a')await la()}catch(x){}
+});
 function badge(){const n=P.filter(p=>stat(p)!='ok').length;$('#nb').hidden=!n;$('#nb').textContent=n}
 async function li(){
  const [d,M]=await Promise.all([api('a_inventory'),api('a_movements')]);I=d;di();
@@ -457,4 +465,4 @@ $('#mt').onclick=async()=>{const r=$('#mtr'),f=$('#sf');r.style.color='';r.textC
  catch(x){r.textContent=x.message;r.style.color='#de1c24'}};
 init();
 </script>
-<script src="expenses.js?v=1"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="leave.js?v=1"></script><script src="invoices.js"></script><script src="quotes.js?v=2"></script><script src="website.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>
+<script src="live.js?v=1"></script><script src="expenses.js?v=1"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="leave.js?v=1"></script><script src="invoices.js"></script><script src="quotes.js?v=2"></script><script src="website.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>
