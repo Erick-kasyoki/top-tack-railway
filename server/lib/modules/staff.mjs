@@ -4,7 +4,7 @@ import {
   uid, role, meRow, admin, staff, mv, nfAdd, nfMoney, tillNo, bhMinutes, contentGet, contentSave, upGc, upOk, savePhoto, todayStr,
 } from '../core.mjs';
 import { safeSync } from './autosale.mjs';
-import { quoteForOrder } from './autoquote.mjs';
+import { quoteForOrder, voidOrderQuote } from './autoquote.mjs';
 
 const STATUSES = ['pending', 'confirmed', 'dispatched', 'delivered', 'cancelled'];
 const isUnique = x => x && x.code === '23505';
