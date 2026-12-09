@@ -3,6 +3,8 @@ import {
   out, rawOut, post, str, int, num, isEmail, mbSub, money2, hashPw, cfg, newPw, cx, ix, inum, csvCell, imgOk, PCOLS, prodA,
   uid, role, meRow, admin, staff, mv, nfAdd, nfMoney, tillNo, bhMinutes, contentGet, contentSave, upGc, upOk, savePhoto, todayStr,
 } from '../core.mjs';
+import { safeSync } from './autosale.mjs';
+import { quoteForOrder } from './autoquote.mjs';
 
 const STATUSES = ['pending', 'confirmed', 'dispatched', 'delivered', 'cancelled'];
 const isUnique = x => x && x.code === '23505';
@@ -196,6 +198,8 @@ export const routes = {
       }
       await c.run('UPDATE orders SET status=?,updated_at=now(),updated_by=?,assigned_to=COALESCE(assigned_to,?) WHERE id=?', [st, me, rl === 'worker' ? me : null, id]);
     });
+    if (st === 'cancelled') await safeSync(c, id, { by: me });
+    await quoteForOrder(c, id, me); // confirmed -> a quotation appears in Quotations; cancelled -> it is voided
     if (st !== old) {
       const q = await c.one('SELECT user_id,total FROM orders WHERE id=?', [id]), cu = q ? +q.user_id : 0, by = (await meRow(c))?.name || 'Staff';
       const say = { confirmed: 'is confirmed and being prepared', dispatched: 'is on its way to you', delivered: 'was delivered. Thank you for shopping with us!', cancelled: 'was cancelled' };
@@ -221,6 +225,7 @@ export const routes = {
       if (!!o0.paid === yes) { done = true; return; }
       await c.run('UPDATE orders SET paid_at=' + (yes ? 'now()' : 'NULL') + ',paid_by=' + (yes ? '?' : 'NULL') + ',updated_at=now(),updated_by=?,assigned_to=COALESCE(assigned_to,?) WHERE id=?', [...(yes ? [me] : []), me, rl === 'worker' ? me : null, id]);
     });
+    await safeSync(c, id, { by: me, method: yes ? str(c, 'method') : '' }); // payment confirmed -> sale appears (taken back -> sale cancelled)
     if (done) out({ ok: true });
     const by = (await meRow(c))?.name || 'Staff', cu = +o0.user_id;
     if (yes) { if (cu) await nfAdd(c, '', cu, 'mine_paid', 'Payment received for order #' + id + '. Thank you!', 'Your order will be dispatched shortly.', 'orders'); await nfAdd(c, 'staff', null, 'order_paid', 'Payment confirmed for order #' + id, 'By ' + by + ' · ' + nfMoney(c, o0.total), 'tab:o'); }
@@ -306,6 +311,8 @@ export const routes = {
       await c.run('UPDATE orders SET name=?,phone=?,address=?,note=?,payment=?,status=?,total=?,updated_at=now(),updated_by=? WHERE id=?', [nm, ph, ad, nt, pay !== '' ? pay : 'Cash on delivery', st, money2(tot), me, id]);
       if ('assigned_to' in I) await c.run('UPDATE orders SET assigned_to=? WHERE id=?', [int(I.assigned_to) || null, id]);
     });
+    await safeSync(c, id, { by: me }); // keep the sale in step with the edited / cancelled order
+    await quoteForOrder(c, id, me);    // and the quotation too
     out({ ok: true, total: tot });
   },
 
@@ -317,6 +324,7 @@ export const routes = {
   async a_order_delete(c) {
     post(c); await admin(c);
     const id = int(c.in.id), me = await uid(c);
+    await safeSync(c, id, { by: me, deleted: true, keepStock: !!c.in.keep_stock });
     await c.tx(async () => {
       const st = await c.val('SELECT status FROM orders WHERE id=? FOR UPDATE', [id]);
       if (st === null) out({ error: 'Unknown order.' }, 404);
