@@ -4,6 +4,7 @@ import {
   uid, role, meRow, admin, staff, mv, nfAdd, nfMoney, tillNo, bhMinutes, contentGet, contentSave, upGc, upOk, savePhoto, todayStr,
 } from '../core.mjs';
 import { safeSync } from './autosale.mjs';
+import { quoteForOrder } from './autoquote.mjs';
 
 const STATUSES = ['pending', 'confirmed', 'dispatched', 'delivered', 'cancelled'];
 const isUnique = x => x && x.code === '23505';
@@ -157,13 +158,13 @@ export const routes = {
     await staff(c);
     const r = await c.all(`SELECT o.id,(o.paid_at IS NOT NULL) AS paid,to_char(o.paid_at,'YYYY-MM-DD HH24:MI') AS paid_at,pb.name AS paid_by_name,
       (SELECT receipt FROM mpesa_payments m WHERE m.order_id=o.id AND m.status='success' AND NOT m.needs_review ORDER BY m.id DESC LIMIT 1) AS mpesa_receipt,
-      o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
+      o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.source,o.ext_ref,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
       to_char(o.updated_at,'YYYY-MM-DD HH24:MI') AS updated_at,to_char(o.created_at,'YYYY-MM-DD HH24:MI') AS at,extract(epoch from o.created_at)::bigint AS ts,
       (SELECT COALESCE(json_agg(json_build_object('name',i.name,'qty',i.qty)),'[]'::json) FROM order_items i WHERE i.order_id=o.id) AS items
       FROM orders o LEFT JOIN users aw ON aw.id=o.assigned_to LEFT JOIN users ub ON ub.id=o.updated_by LEFT JOIN users pb ON pb.id=o.paid_by ORDER BY o.id DESC LIMIT 200`).catch(async e => {
       if (e.code !== '42P01') throw e; // mpesa_payments not created yet: same query without the M-Pesa column
       return c.all(`SELECT o.id,(o.paid_at IS NOT NULL) AS paid,to_char(o.paid_at,'YYYY-MM-DD HH24:MI') AS paid_at,pb.name AS paid_by_name,NULL AS mpesa_receipt,
-        o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
+        o.total::float8 AS total,o.status,o.name,o.phone,o.address,o.note,o.payment,o.source,o.ext_ref,o.assigned_to,aw.name AS assigned_name,ub.name AS updated_by_name,
         to_char(o.updated_at,'YYYY-MM-DD HH24:MI') AS updated_at,to_char(o.created_at,'YYYY-MM-DD HH24:MI') AS at,extract(epoch from o.created_at)::bigint AS ts,
         (SELECT COALESCE(json_agg(json_build_object('name',i.name,'qty',i.qty)),'[]'::json) FROM order_items i WHERE i.order_id=o.id) AS items
         FROM orders o LEFT JOIN users aw ON aw.id=o.assigned_to LEFT JOIN users ub ON ub.id=o.updated_by LEFT JOIN users pb ON pb.id=o.paid_by ORDER BY o.id DESC LIMIT 200`);
@@ -198,6 +199,7 @@ export const routes = {
       await c.run('UPDATE orders SET status=?,updated_at=now(),updated_by=?,assigned_to=COALESCE(assigned_to,?) WHERE id=?', [st, me, rl === 'worker' ? me : null, id]);
     });
     if (st === 'cancelled') await safeSync(c, id, { by: me });
+    await quoteForOrder(c, id, me); // confirmed -> a quotation appears in Quotations; cancelled -> it is voided
     if (st !== old) {
       const q = await c.one('SELECT user_id,total FROM orders WHERE id=?', [id]), cu = q ? +q.user_id : 0, by = (await meRow(c))?.name || 'Staff';
       const say = { confirmed: 'is confirmed and being prepared', dispatched: 'is on its way to you', delivered: 'was delivered. Thank you for shopping with us!', cancelled: 'was cancelled' };
@@ -310,6 +312,7 @@ export const routes = {
       if ('assigned_to' in I) await c.run('UPDATE orders SET assigned_to=? WHERE id=?', [int(I.assigned_to) || null, id]);
     });
     await safeSync(c, id, { by: me }); // keep the sale in step with the edited / cancelled order
+    await quoteForOrder(c, id, me);    // and the quotation too
     out({ ok: true, total: tot });
   },
 

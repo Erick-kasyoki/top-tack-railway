@@ -4,6 +4,7 @@
 import { out, rawOut, post, str, int, num, mbSub, cfg, cx, csvCell, uid, role, admin, staff, mv, validDate, todayStr, rnd, nfAdd, nfMoney } from '../core.mjs';
 import { syncPaidOrders } from './autosale.mjs';
 import { qtCreate, qtTerms } from './quotes.mjs';
+import { quoteForSale } from './autoquote.mjs';
 import { addDays } from '../helpers.mjs';
 
 const METHODS = ['M-Pesa', 'Cash', 'Bank transfer', 'Card'];
@@ -149,6 +150,7 @@ export const routes = {
       if (oversold) await c.run('INSERT INTO sale_audit(sale_id,user_id,action,detail) VALUES(?,?,?,?)', [sid, me, 'stock override', mbSub('Sold more than the stock: ' + short.join('; '), 0, 500)]);
     });
     await nfAdd(c, 'staff', null, 'sale_new', 'Sale ' + no + ' recorded', (cust || 'Walk-in') + ' · ' + nfMoney(c, dmoney(total0)) + (paidC > 0 ? ' · ' + method : ' · unpaid'), 'tab:sl');
+    await quoteForSale(c, sid, me); // every recorded sale gets its quotation automatically
     out({ id: sid, receipt_no: no });
   },
 
@@ -201,6 +203,7 @@ export const routes = {
       if (sale.status === 'cancelled') out({ error: 'This sale was cancelled.' }, 409);
       r = await giveBack(c, sale, take, !!I.restock, num(I.refund ?? 0), str(c, 'refund_method'), reason, false);
     });
+    await quoteForSale(c, int(I.id), me); // a cancelled sale voids its quotation
     out({ ...r, ok: true });
   },
 

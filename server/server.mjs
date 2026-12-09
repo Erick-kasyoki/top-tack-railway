@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import api, { page } from './api.mjs';
 import { openDb, saveDb, UPLOAD_DIR, bus } from './lib/store.mjs';
+import { startWorkers } from './lib/modules/channels.mjs';
 
 const PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const PORT = +process.env.PORT || 3000;
@@ -76,6 +77,15 @@ const server = http.createServer(async (req, res) => {
       return sendWeb(res, r);
     }
 
+    // Channel webhooks and the product feed are served by the same API handler (see lib/modules/channels.mjs)
+    const HOOKS = { '/hooks/meta': 'hook_meta', '/hooks/channel': 'hook_generic', '/catalog.csv': 'catalog_feed' };
+    if (HOOKS[p]) {
+      const q = new URLSearchParams(u.search); q.set('action', HOOKS[p]);
+      req.url = '/api.php?' + q.toString();
+      const r = await serial(() => api(toRequest(req), context));
+      return sendWeb(res, r);
+    }
+
     if (p === '/invoice.php' || p === '/quote.php') { // private-link invoice / quotation pages
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end('Method not allowed'); }
       const r = await serial(() => page(toRequest(req), context, p === '/quote.php' ? 'quote' : 'invoice'));
@@ -85,7 +95,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/setup') { // optional: creates the database right now. Safe to open again.
       const r = await serial(async () => {
         const o = await openDb();
-        if (o.fresh) await saveDb({ _db: o.db, _etag: null });
+        if (o.fresh || o.migrated) await saveDb({ _db: o.db, _etag: null });
         const n = o.db.exec('SELECT COUNT(*) FROM products')[0].values[0][0];
         return `Top Tack setup\n\n${o.fresh ? 'Database created' : 'Database already exists'} (${n} products).\n\nNext: open /admin.html and choose "Create admin account".\n`;
       });
@@ -113,5 +123,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => console.log(`Top Tack listening on ${PORT}`));
+if (process.env.CHANNEL_WORKERS !== 'off') startWorkers({ serial, context }); // Gmail inbox, Facebook/Instagram posts and Jumia orders are checked in the background
 const stop = () => { for (const r of clients) { try { r.end(); } catch (e) {} } server.close(async () => { await Promise.allSettled([...pending]); process.exit(0); }); };
 process.on('SIGTERM', stop); process.on('SIGINT', stop);
