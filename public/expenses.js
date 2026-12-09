@@ -173,6 +173,7 @@
   $('#ex-month').addEventListener('change', ev => { if (ev.target.value) { month = ev.target.value; load(); } });
 
   // show / hide with the tab bar (admin.html hides its own panels; this one is ours)
+  window.addEventListener('tt:live', () => { if (!document.hidden && !panel.hidden && !document.querySelector('dialog[open]')) load().catch(() => {}); });
   tabs.addEventListener('click', ev => {
     const b = ev.target.closest('[data-t]'); if (!b) return;
     panel.hidden = b.dataset.t !== 'x';

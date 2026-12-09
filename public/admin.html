@@ -157,7 +157,7 @@ let S={name:'Store',currency:'$'},P=[];
 const stat=p=>p.stock<=0?'out':p.stock<=p.reorder_level?'low':'ok',LB={out:'Out of stock',low:'Low stock',ok:'In stock'};
 const bdg=s=>`<span class="bd ${s}">${LB[s]}</span>`;
 const KD={restock:'Restock',walkin:'Sold in store',damaged:'Damaged / lost',adjust:'Stock count',sale:'Online sale',return:'Order cancelled',opening:'Opening stock'};
-let I=null,IF='all',IQ='',ME=null,WK=[],O=[],OF='open',LAST=null;
+let I=null,IF='all',IQ='',ME=null,WK=[],O=[],OF='open',OS='all',LAST=null;
 const m=n=>S.currency+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),ST=['pending','confirmed','dispatched','delivered','cancelled'];
 async function api(a,b,x=''){
  const r=await fetch('api.php?action='+a+x,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});
@@ -175,12 +175,13 @@ function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clea
 async function lo(){O=await api('a_orders');if(O.length)LAST=Math.max(LAST||0,...O.map(o=>o.id));do2()}
 function do2(){
  const n=O.filter(o=>o.status=='pending').length;$('#ob').hidden=!n;$('#ob').textContent=n;
- $('#of').innerHTML=OFL.map(([k,l])=>`<button class="chip${OF==k?' on':''}" data-of="${k}">${l}</button>`).join('');
- const L=O.filter(o=>OF=='all'||(OF=='open'?OPENST.includes(o.status):OF=='unassigned'?(OPENST.includes(o.status)&&!o.assigned_to):o.status==OF));
+ const SRCN={website:'Website',whatsapp:'WhatsApp',instagram:'Instagram',facebook:'Facebook',email:'Email',jiji:'Jiji',jumia:'Jumia',other:'Other'},srcs=[...new Set(O.map(o=>o.source||'website'))];
+ $('#of').innerHTML=OFL.map(([k,l])=>`<button class="chip${OF==k?' on':''}" data-of="${k}">${l}</button>`).join('')+(srcs.length>1?`<span style="margin-left:14px;font-weight:700">From:</span> <button class="chip${OS=='all'?' on':''}" data-os="all">Any</button>`+srcs.map(k=>`<button class="chip${OS==k?' on':''}" data-os="${k}">${SRCN[k]||k}</button>`).join(''):'');
+ const L=O.filter(o=>OF=='all'||(OF=='open'?OPENST.includes(o.status):OF=='unassigned'?(OPENST.includes(o.status)&&!o.assigned_to):o.status==OF)).filter(o=>OS=='all'||(o.source||'website')==OS);
  const act=WK.filter(w=>w.active);
  $('#ot').innerHTML='<tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Handled by</th><th>Status</th></tr>'+(L.map(o=>{
   const ws=[...act];if(o.assigned_to&&!act.some(w=>w.id==o.assigned_to))ws.push({id:o.assigned_to,name:(o.assigned_name||'Worker')+' (off)'});
-  return `<tr><td>#${o.id}<br>${e(o.at)}${o.sla?`<br><span class="bd ${o.sla.state=='breached'?'out':o.sla.state=='warning'?'low':'ok'}" title="Share of the order target (working hours only) already used">${o.sla.state=='breached'?'Overdue':o.sla.state=='warning'?'Due soon':'On time'} · ${o.sla.pct}%</span>`:''}</td><td>${e(o.name)}<br>${e(o.phone)}<br>${e(o.address)}${o.note?`<br><i>${e(o.note)}</i>`:''}<br>${e(o.payment)}</td><td>${o.items.map(i=>`${i.qty} × ${e(i.name)}`).join('<br>')}</td><td>${m(o.total)}${o.status=='cancelled'?'':`<br><span class="bd ${o.paid?'ok':'low'}">${o.paid?'Paid':'Awaiting payment'}</span>${o.paid&&o.paid_by_name?`<br><small>Confirmed by ${e(o.paid_by_name)}</small>`:''}${o.paid&&o.mpesa_receipt?`<br><small>M-Pesa ${e(o.mpesa_receipt)}</small>`:''}${o.status=='confirmed'?`<br><button class="xs" data-pay="${o.id}" data-pv="${o.paid?0:1}">${o.paid?'Mark unpaid':'Confirm payment'}</button>`:''}`}</td>
+  return `<tr><td>#${o.id}${o.source&&o.source!='website'?` <span class="bd ok" style="margin-left:4px" title="This order came in through ${e(SRCN[o.source]||o.source)}${o.ext_ref?' (ref '+e(o.ext_ref)+')':''}">${e(SRCN[o.source]||o.source)}</span>`:''}<br>${e(o.at)}${o.sla?`<br><span class="bd ${o.sla.state=='breached'?'out':o.sla.state=='warning'?'low':'ok'}" title="Share of the order target (working hours only) already used">${o.sla.state=='breached'?'Overdue':o.sla.state=='warning'?'Due soon':'On time'} · ${o.sla.pct}%</span>`:''}</td><td>${e(o.name)}<br>${e(o.phone)}<br>${e(o.address)}${o.note?`<br><i>${e(o.note)}</i>`:''}<br>${e(o.payment)}</td><td>${o.items.map(i=>`${i.qty} × ${e(i.name)}`).join('<br>')}</td><td>${m(o.total)}${o.status=='cancelled'?'':`<br><span class="bd ${o.paid?'ok':'low'}">${o.paid?'Paid':'Awaiting payment'}</span>${o.paid&&o.paid_by_name?`<br><small>Confirmed by ${e(o.paid_by_name)}</small>`:''}${o.paid&&o.mpesa_receipt?`<br><small>M-Pesa ${e(o.mpesa_receipt)}</small>`:''}${o.status=='confirmed'?`<br><button class="xs" data-pay="${o.id}" data-pv="${o.paid?0:1}">${o.paid?'Mark unpaid':'Confirm payment'}</button>`:''}`}</td>
   <td><select data-as="${o.id}" aria-label="Assign order ${o.id}"><option value="0">Unassigned</option>${ws.map(w=>`<option value="${w.id}"${w.id==o.assigned_to?' selected':''}>${e(w.name)}</option>`).join('')}</select>${o.updated_at?`<br><small>Updated ${e(o.updated_at)}${o.updated_by_name?' by '+e(o.updated_by_name):''}</small>`:''}</td>
   <td><select data-st="${o.id}">${ST.map(s=>`<option${s==o.status?' selected':''}>${s}</option>`).join('')}</select>${o.status=='cancelled'?'':`<br><button class="xs" data-oi="${o.id}">Invoice</button>`}<br><button class="xs" data-oe="${o.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6">No orders here.</td></tr>')}
 async function lw(){WK=await api('w_list');
@@ -194,6 +195,14 @@ async function poll(){
   else{$('#ob').hidden=!c.pending;$('#ob').textContent=c.pending}
  }catch(x){}}
 setInterval(poll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+// live: the server says something changed -> re-read the tab that is open (skipped while a form or dialog is being used)
+window.addEventListener('tt:live',async()=>{
+ if(!ME||ME.role!='admin'||document.hidden)return;
+ try{await poll()}catch(x){}
+ const a=document.activeElement;if(document.querySelector('dialog[open]')||(a&&/^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)))return;
+ const t=(document.querySelector('.tabs .chip.on[data-t]')||{dataset:{}}).dataset.t;
+ try{if(t=='o')await lo();else if(t=='i')await li();else if(t=='p')await lp();else if(t=='w')await lw();else if(t=='v')await lv();else if(t=='c')await lc();else if(t=='a')await la()}catch(x){}
+});
 function badge(){const n=P.filter(p=>stat(p)!='ok').length;$('#nb').hidden=!n;$('#nb').textContent=n}
 async function li(){
  const [d,M]=await Promise.all([api('a_inventory'),api('a_movements')]);I=d;di();
@@ -248,6 +257,7 @@ document.addEventListener('click',async ev=>{
  if(t.dataset.g){const up=t.dataset.g=='up';$('#lf2').hidden=up;$('#rf2').hidden=!up;$('#gate .tabs').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c==t));return}
  if(t.dataset.gen){$('#'+t.dataset.gen).value=gen();$('#'+t.dataset.gen).type='text';return}
  if(t.dataset.of){OF=t.dataset.of;do2();return}
+ if(t.dataset.os){OS=t.dataset.os;do2();return}
  if(t.id=='lgo'){try{await api('logout',{})}catch(x){}location.reload();return}
  if(t.id=='pwb'){$('#cf').reset();$('#cpe').textContent='';$('#cp').showModal();return}
  if(t.id=='cpx'){$('#cp').close();return}
@@ -457,4 +467,4 @@ $('#mt').onclick=async()=>{const r=$('#mtr'),f=$('#sf');r.style.color='';r.textC
  catch(x){r.textContent=x.message;r.style.color='#de1c24'}};
 init();
 </script>
-<script src="expenses.js?v=1"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="leave.js?v=1"></script><script src="invoices.js"></script><script src="quotes.js?v=2"></script><script src="website.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>
+<script src="live.js?v=1"></script><script src="expenses.js?v=1"></script><script src="sales.js?v=1"></script><script src="chat.js?v=10"></script><script src="leave.js?v=1"></script><script src="invoices.js"></script><script src="quotes.js?v=2"></script><script src="website.js?v=1"></script><script src="channels.js?v=1"></script><script src="theme.js?v=1791877390"></script><script src="auth.js?v=2"></script><script src="photo.js?v=3"></script><script src="notify.js?v=5"></script></body></html>

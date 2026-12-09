@@ -5,7 +5,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const store = !!$('header.hd'), admin = !!$('#adm'), mode = store ? 'store' : admin ? 'admin' : 'worker';
   const me = () => { try { return store ? (typeof user !== 'undefined' ? user : null) : (typeof ME !== 'undefined' ? ME : null); } catch (x) { return null; } };
-  const ICON = { product: '🆕', mine_order: '📦', mine_pay: '💰', mine_paid: '✅', order_paid: '💰', order: '🛒', stock: '⚠️', mine_assign: '📌', quote: '📝', invoice: '💳', leave: '🌴', mine_leave: '🌴', expense: '🧾', user: '👤', worker: '👷' };
+  const ICON = { product: '🆕', mine_order: '📦', mine_pay: '💰', mine_paid: '✅', order_paid: '💰', order: '🛒', stock: '⚠️', mine_assign: '📌', quote: '📝', sale: '🧾', invoice: '💳', leave: '🌴', mine_leave: '🌴', expense: '🧾', user: '👤', worker: '👷' };
   const icon = k => ICON[k] || ICON[k.split('_')[0]] || '🔔';
   const BELL = '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
   const CHEV = '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
@@ -148,6 +148,7 @@
     D.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAll(); });
     D.addEventListener('visibilitychange', () => { if (!D.hidden) poll(); });
     setInterval(poll, 30000); setInterval(sync, 1500);
+    window.addEventListener('tt:live', () => { poll(); });
   }
 
   if (!build()) return;

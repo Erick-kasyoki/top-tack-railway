@@ -110,7 +110,7 @@ document.addEventListener('click',async ev=>{
  else if(o=='mp'){$('#od').close();mpesaOpen(+t.dataset.id,+t.dataset.amt,'')}
  else if(o=='orders'){
   if(!user){rmode(false);$('#ad').showModal();return}
-  try{const r=await api('orders');$('#ol').innerHTML=r.length?r.map(x=>`<div class="or"><span>#${x.id} · ${e(x.at)} · ${e(x.status)} · ${x.items} item${x.items==1?'':'s'}${x.mpesa_due?`<br><button type="button" class="btn red" data-o="mp" data-id="${x.id}" data-amt="${x.total}">Pay ${m(x.total)} with M-Pesa</button>`:''}${x.status=='confirmed'||x.status=='dispatched'||x.status=='delivered'?(x.paid?' · <b class="pdok">Paid ✓</b>':x.pay_due?'<br><b class="pdue">Please pay '+m(x.total)+' to Till Number '+e(x.till)+'</b><br><small>M-PESA › Lipa na M-PESA › Buy Goods and Services. We dispatch once payment is confirmed.</small>':''):''}</span><b>${m(x.total)}</b></div>`).join(''):'<p>No orders yet.</p>';$('#od').showModal()}catch(x){toast(x.message)}
+  try{const r=await api('orders');$('#ol').innerHTML=r.length?r.map(x=>`<div class="or"><span>#${x.id} · ${e(x.at)} · ${e(x.status)} · ${x.items} item${x.items==1?'':'s'}${x.mpesa_due?`<br><button type="button" class="btn red" data-o="mp" data-id="${x.id}" data-amt="${x.total}">Pay ${m(x.total)} with M-Pesa</button>`:''}${x.status=='confirmed'||x.status=='dispatched'||x.status=='delivered'?(x.paid?' · <b class="pdok">Paid ✓</b>':x.pay_due?'<br><b class="pdue">Please pay '+m(x.total)+' to Till Number '+e(x.till)+'</b><br><small>M-PESA › Lipa na M-PESA › Buy Goods and Services. We dispatch once payment is confirmed.</small>':''):''}</span><b>${m(x.total)}</b></div>`).join(''):'<p>No orders yet.</p>';if(!$('#od').open)$('#od').showModal()}catch(x){toast(x.message)}
  }
 });
 document.addEventListener('keydown',ev=>{if(ev.key=='Escape'){cl();$$('.dd.open').forEach(x=>x.classList.remove('open'))}});
@@ -143,7 +143,7 @@ function applyContent(){
  for(let i=1;i<=4;i++){T('#tr'+i+'t',c['trust'+i+'_t']);T('#tr'+i+'s',c['trust'+i+'_s'])}
  T('#bT',c.best_title);T('#qH',c.quote_h);T('#qP',c.quote_p);T('#qBtn',c.quote_btn);for(let i=1;i<=3;i++)T('#qb'+i,c['quote_b'+i]);
  if(c.quote_img)$('#qImg').src=c.quote_img;
- T('#fTag',c.footer_tag);T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
+ T('#fTag',c.footer_tag);for(const[k,id]of[['facebook','#fbfab'],['instagram','#igfab']]){const u=String(c[k]||'').trim();if(/^https:\/\//i.test(u)){$(id).href=u;$(id).hidden=false}}T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
  if(c.hours){const rows=c.hours.split(/\n/).map(l=>l.split('|').map(x=>x.trim())).filter(r=>r.length>1&&r[0]);if(rows.length)$('#hrs').innerHTML=rows.map(r=>`<dt>${e(r[0])}</dt><dd>${e(r[1])}</dd>`).join('')}
 }
 async function init(){
@@ -151,11 +151,11 @@ async function init(){
  if(SITE.mpesa){const o=$('#kmp');if(o){o.hidden=false;o.disabled=false}}
  D=['All',...SITE.depts];applyContent();
  document.title=SITE.name+' | Safety gear and workwear';
- $('#fn').textContent=SITE.name;
+ $('#fn').textContent=SITE.name;document.querySelectorAll('.cn').forEach(e=>e.textContent=SITE.name);
  const tel=SITE.phone?'tel:'+SITE.phone.replace(/[^+\d]/g,''):'';
  if(SITE.phone){$('#ph').href=tel;$('#phn').textContent=SITE.phone;$('#ph').hidden=false;$('#fph').href=tel;$('#fph').textContent=SITE.phone;$('#fwa').href='https://wa.me/'+waNum();$('#wafab').href='https://wa.me/'+waNum()}
  if(SITE.phone2){$('#fph2').href=telOf(SITE.phone2);$('#fph2').textContent=SITE.phone2;$('#fph2').hidden=false}
- if(SITE.email){$('#fem').href='mailto:'+SITE.email;$('#fem').textContent=SITE.email}else $('.em').hidden=true;
+ if(SITE.email){$('#fem').href='mailto:'+SITE.email;$('#fem').textContent=SITE.email;$('#emfab').href='mailto:'+SITE.email;$('#emfab').hidden=false}else $('.em').hidden=true;
  const br=SITE.branches||[];
  if(br.length){
   $('#floc').innerHTML=`<b>${e(br[0].name.replace(/\s*\(.*\)/,''))}</b><br>${e(br[0].address)}`;
@@ -170,6 +170,13 @@ async function init(){
  // Best Sellers follow what the admin picks: re-read when the visitor returns to the tab and every 5 minutes.
  setInterval(()=>{if(!document.hidden)loadBest()},3e5);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBest()});
+ // live: products, stock, best sellers and "My orders" follow the shop without a refresh
+ window.addEventListener('tt:live',()=>{
+  if(document.querySelector('dialog[open]:not(#od)'))return;
+  loadBest();
+  if(!q||!document.activeElement||document.activeElement.id!='q')rg();
+  if($('#od').open&&user){const b=document.querySelector('[data-o=orders]');if(b)b.click()}
+ });
 }
 init();
 

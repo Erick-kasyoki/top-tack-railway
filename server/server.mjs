@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import api, { page } from './api.mjs';
-import { openDb, saveDb, UPLOAD_DIR } from './lib/store.mjs';
+import { openDb, saveDb, UPLOAD_DIR, bus } from './lib/store.mjs';
+import { startWorkers } from './lib/modules/channels.mjs';
 
 const PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const PORT = +process.env.PORT || 3000;
@@ -16,6 +17,24 @@ const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-or
 // Requests that touch the database run one at a time, so two saves can never overwrite each other.
 let chain = Promise.resolve();
 const serial = fn => { const r = chain.then(fn, fn); chain = r.catch(() => {}); return r; };
+
+
+// Live updates (Server-Sent Events). The message carries no shop data, only "something changed", so every open page re-reads what it shows.
+// It bypasses the one-at-a-time database queue on purpose: it only waits for the bus.
+const clients = new Set();
+let evTimer = null, evVersion = 0;
+bus.on('change', v => {
+  evVersion = v;
+  if (evTimer) return; // several saves within 150 ms are announced once
+  evTimer = setTimeout(() => { evTimer = null; for (const r of clients) { try { r.write(`data: {"v":${evVersion}}\n\n`); } catch (e) { clients.delete(r); } } }, 150);
+});
+setInterval(() => { for (const r of clients) { try { r.write(': keep-alive\n\n'); } catch (e) { clients.delete(r); } } }, 20000).unref();
+function events(req, res) {
+  res.writeHead(200, { ...SEC, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  res.write('retry: 2000\n\n: connected\n\n');
+  clients.add(res);
+  req.on('close', () => clients.delete(res));
+}
 
 const pending = new Set();
 const context = { waitUntil: p => { pending.add(p); p.finally(() => pending.delete(p)); } };
@@ -49,9 +68,20 @@ const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     let p; try { p = decodeURIComponent(u.pathname); } catch (e) { res.writeHead(400); return res.end('Bad request'); }
 
+    if (p === '/events' && req.method === 'GET') return events(req, res);
+
     if (p === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
 
     if (p === '/api.php' || p === '/api') {
+      const r = await serial(() => api(toRequest(req), context));
+      return sendWeb(res, r);
+    }
+
+    // Channel webhooks and the product feed are served by the same API handler (see lib/modules/channels.mjs)
+    const HOOKS = { '/hooks/meta': 'hook_meta', '/hooks/channel': 'hook_generic', '/catalog.csv': 'catalog_feed' };
+    if (HOOKS[p]) {
+      const q = new URLSearchParams(u.search); q.set('action', HOOKS[p]);
+      req.url = '/api.php?' + q.toString();
       const r = await serial(() => api(toRequest(req), context));
       return sendWeb(res, r);
     }
@@ -65,7 +95,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/setup') { // optional: creates the database right now. Safe to open again.
       const r = await serial(async () => {
         const o = await openDb();
-        if (o.fresh) await saveDb({ _db: o.db, _etag: null });
+        if (o.fresh || o.migrated) await saveDb({ _db: o.db, _etag: null });
         const n = o.db.exec('SELECT COUNT(*) FROM products')[0].values[0][0];
         return `Top Tack setup\n\n${o.fresh ? 'Database created' : 'Database already exists'} (${n} products).\n\nNext: open /admin.html and choose "Create admin account".\n`;
       });
@@ -93,5 +123,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => console.log(`Top Tack listening on ${PORT}`));
-const stop = () => server.close(async () => { await Promise.allSettled([...pending]); process.exit(0); });
+if (process.env.CHANNEL_WORKERS !== 'off') startWorkers({ serial, context }); // Gmail inbox, Facebook/Instagram posts and Jumia orders are checked in the background
+const stop = () => { for (const r of clients) { try { r.end(); } catch (e) {} } server.close(async () => { await Promise.allSettled([...pending]); process.exit(0); }); };
 process.on('SIGTERM', stop); process.on('SIGINT', stop);

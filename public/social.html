@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d9141f"><link rel="icon" type="image/png" href="img/favicon.png?v=3">
+<title>Shop on social | Top Tack Safety Shop</title>
+<meta name="description" content="See our latest posts and order straight from Instagram, Facebook, WhatsApp, Jiji or Jumia. Every order lands in our system.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="store.css?v=3"><link rel="stylesheet" href="social.css?v=1">
+</head><body class="sp">
+<header class="sph"><div class="spi"><a class="splogo" href="./"><img src="img/logo-mark.png" alt=""><b id="sn">Top Tack Safety Shop</b></a><a class="spback" href="./">← Back to the store</a></div></header>
+<main class="spi">
+<section class="sphero"><h1>Shop on social</h1><p>See what is new, then order where you already are. <b>Every order, from any app, reaches our team straight away.</b></p></section>
+
+<section id="chs" hidden><h2>Order from the app you use</h2><div class="chrow" id="chl"></div></section>
+
+<section id="pst" hidden><h2>Latest posts</h2><div class="pgrid" id="pg"></div></section>
+
+<section><h2>Catalogue</h2>
+<div class="ptl"><input id="sq" type="search" placeholder="Search helmets, boots, gloves…" aria-label="Search products"><select id="sd2" aria-label="Department"></select></div>
+<div class="pgrid cat" id="cg"><p class="mu">Loading…</p></div>
+</section>
+</main>
+
+<dialog id="od"><form id="of"><h2 id="oh">Order</h2>
+<div class="op"><img id="oi" alt=""><div><b id="on"></b><div id="opr" class="mu"></div></div></div>
+<label>Quantity<input name="qty" type="number" min="1" max="99" value="1" required></label>
+<label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+<label>Phone number<input name="phone" type="tel" required maxlength="40" autocomplete="tel"></label>
+<label>Delivery address or area<textarea name="address" rows="2" maxlength="300" autocomplete="street-address"></textarea></label>
+<label>Note (optional)<input name="note" maxlength="300"></label>
+<p id="oe" role="alert" class="er"></p>
+<div class="orow"><button type="button" class="btn2" id="ox">Cancel</button><button class="btn2 red">Place order</button></div>
+<p class="mu sm">You pay when your order is delivered or picked up, unless we agree otherwise.</p>
+</form></dialog>
+<dialog id="dn"><h2>Order received</h2><p id="dt"></p><button class="btn2 red" id="dx">OK</button></dialog>
+<script src="live.js?v=1"></script><script src="social.js?v=1"></script>
+</body></html>
