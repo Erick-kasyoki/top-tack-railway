@@ -58,14 +58,6 @@ export async function quoteForOrder(c, oid, by = null) {
   } catch (e) { console.error('autoquote order', oid, e); return null; }
 }
 
-// An order was deleted: its quotation must not stay behind as a live "accepted" quote for an order that no longer exists.
-// Quotations already turned into an invoice are left alone (the invoice owns them now).
-export async function voidOrderQuote(c, oid) {
-  try {
-    await c.run("UPDATE quotations SET status='void',updated_at=now() WHERE notes=? AND status<>'void' AND invoice_id IS NULL", [noteOrder(oid)]);
-  } catch (e) { console.error('autoquote void order', oid, e); }
-}
-
 export async function quoteForSale(c, sid, by = null) {
   try {
     const s = await c.one('SELECT id,receipt_no,idem_key,status,customer_name,customer_phone,subtotal,discount,tax_rate,tax,total FROM sales WHERE id=?', [sid]);

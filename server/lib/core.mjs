@@ -25,7 +25,7 @@ export const out = (d, c = 200) => { throw new Out(d, c); };
 export const rawOut = (body, headers = {}, code = 200) => { throw new Out(null, code, { body, headers }); };
 
 // ---------- database (SQLite file on the Railway volume; the SQL written for PostgreSQL is translated on the fly) ----------
-const BOOLS = new Set(['active', 'must_change', 'pending', 'needs_review', 'best_seller', 'oversold', 'restock', 'cancel']);
+const BOOLS = new Set(['active', 'must_change', 'pending', 'needs_review', 'best_seller', 'oversold', 'restock', 'cancel', 'visible']);
 const pgVal = v => (v === undefined ? null : v === true ? 1 : v === false ? 0 : v);
 function translate(c, sql) {
   const m = Math.round(tzOffset(Math.floor(Date.now() / 1000), appTz(c)) / 60), off = (m >= 0 ? '+' : '') + m + ' minutes';
@@ -55,7 +55,7 @@ function dbErr(e) {
 }
 async function dbOpen(c) {
   if (c._db) return;
-  const o = await openDb(); c._db = o.db; c._etag = o.fresh ? null : o.etag; if (o.fresh) c._dirty = true;
+  const o = await openDb(); c._db = o.db; c._etag = o.fresh ? null : o.etag; if (o.fresh || o.migrated) c._dirty = true;
 }
 function dbApi(c) {
   const run = async (sql, p = []) => {
@@ -166,7 +166,7 @@ export async function makeCtx(req, context) {
   dbApi(c); SECRET = await sessionSecret();
   readSession(c);
   if (c.method === 'POST' && String(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) {
-    try { const j = JSON.parse(await req.text()); c.in = j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { c.in = {}; }
+    try { c.raw = await req.text(); const j = JSON.parse(c.raw); c.in = j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch (e) { c.in = {}; }
   }
   await settings(c);
   return c;
