@@ -73,6 +73,8 @@ const phones=()=>[SITE.phone,SITE.phone2].filter(Boolean);
 const telOf=p=>'tel:'+p.replace(/[^+\d]/g,'');
 const C=()=>SITE.content||{};
 const waNum=()=>((C().whatsapp||SITE.phone)||'+254721373107').replace(/\D/g,'');
+const footerBar=document.querySelector('.cprow');
+if(footerBar&&'IntersectionObserver'in window)new IntersectionObserver(([entry])=>document.body.classList.toggle('footer-visible',entry.isIntersecting)).observe(footerBar);
 const FAQ={
  contact:['Contact Us',()=>`<p>We’re happy to help with orders, quotations and delivery questions.</p>${phones().map(p=>`<p><b>Call:</b> <a href="${telOf(p)}">${e(p)}</a></p>`).join('')}<p><a target="_blank" rel="noopener" href="https://wa.me/${waNum()}">Chat on WhatsApp</a></p>${SITE.email?`<p><b>Email:</b> <a href="mailto:${e(SITE.email)}">${e(SITE.email)}</a></p>`:''}${SITE.address?`<p><b>Visit:</b> ${e(SITE.address)}</p>`:''}<p><b>Hours:</b> Mon – Fri 8:00 AM – 5:00 PM, Sat 8:00 AM – 2:00 PM, Sunday closed.</p>`],
  about:['About Us',()=>`<p><b>${e(SITE.name)}</b> supplies genuine PPE, workwear, safety footwear, gloves, signs, tools and branding for businesses, institutions and individuals.</p><p>Visit us in Nairobi or order online for delivery.</p>`],
@@ -143,7 +145,15 @@ function applyContent(){
  for(let i=1;i<=4;i++){T('#tr'+i+'t',c['trust'+i+'_t']);T('#tr'+i+'s',c['trust'+i+'_s'])}
  T('#bT',c.best_title);T('#qH',c.quote_h);T('#qP',c.quote_p);T('#qBtn',c.quote_btn);for(let i=1;i<=3;i++)T('#qb'+i,c['quote_b'+i]);
  if(c.quote_img)$('#qImg').src=c.quote_img;
- T('#fTag',c.footer_tag);for(const[k,id]of[['facebook','#fbfab'],['instagram','#igfab']]){const u=String(c[k]||'').trim();if(/^https:\/\//i.test(u)){$(id).href=u;$(id).hidden=false}}T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
+ T('#fTag',c.footer_tag);
+ let footerSocialCount=0;
+ for(const [k,id] of [['x','#foot-x'],['linkedin','#foot-linkedin'],['facebook','#foot-facebook'],['instagram','#foot-instagram'],['youtube','#foot-youtube']]){
+  const u=String(c[k]||'').trim(),a=$(id);
+  if(a&&/^https:\/\/[^\s"'<>]+$/i.test(u)){a.href=u;a.hidden=false;footerSocialCount++}
+ }
+ $('#footer-social').hidden=footerSocialCount===0;
+ for(const[k,id]of[['facebook','#fbfab'],['instagram','#igfab']]){const u=String(c[k]||'').trim();if(/^https:\/\/[^\s"'<>]+$/i.test(u)){$(id).href=u;$(id).hidden=false}}
+ T('#nBlurb',c.news_blurb);if(c.search_ph)$('#q').placeholder=c.search_ph;
  if(c.hours){const rows=c.hours.split(/\n/).map(l=>l.split('|').map(x=>x.trim())).filter(r=>r.length>1&&r[0]);if(rows.length)$('#hrs').innerHTML=rows.map(r=>`<dt>${e(r[0])}</dt><dd>${e(r[1])}</dd>`).join('')}
 }
 async function init(){
