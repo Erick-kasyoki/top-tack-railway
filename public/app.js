@@ -73,7 +73,7 @@ const phones=()=>[SITE.phone,SITE.phone2].filter(Boolean);
 const telOf=p=>'tel:'+p.replace(/[^+\d]/g,'');
 const C=()=>SITE.content||{};
 const waNum=()=>((C().whatsapp||SITE.phone)||'+254721373107').replace(/\D/g,'');
-const MARKETPLACE_URLS={jiji:'https://jiji.co.ke/profile?guid=tXcXUivrhje6kPTLw2mQMaDF',jumia:'https://vendorcenter.jumia.com/profile/cab2929e-c472-42b0-8689-41c73b9e1212?step=ShopInformation'};
+const MARKETPLACE_URLS={jiji:'https://jiji.co.ke/profile?guid=tXcXUivrhje6kPTLw2mQMaDF'};
 const footerBar=document.querySelector('.cprow');
 if(footerBar&&'IntersectionObserver'in window)new IntersectionObserver(([entry])=>document.body.classList.toggle('footer-visible',entry.isIntersecting)).observe(footerBar);
 const FAQ={
@@ -154,7 +154,7 @@ function applyContent(){
  }
  $('#footer-social').hidden=footerSocialCount===0;
  let marketplaceCount=0;
- for(const [k,id] of [['jiji','#foot-jiji'],['jumia','#foot-jumia']]){
+ for(const [k,id] of [['jiji','#foot-jiji']]){
   const u=String(c[k]||MARKETPLACE_URLS[k]||'').trim(),a=$(id);
   if(a&&/^https:\/\/[^\s"'<>]+$/i.test(u)){a.href=u;a.hidden=false;marketplaceCount++}
  }

@@ -308,7 +308,7 @@ export function mapBranches(c) {
 }
 export const CONTENT_KEYS = { hero_t1: 60, hero_t2: 60, hero_sub: 200, hero_btn1: 40, hero_btn2: 40, hero_s1: 40, hero_s2: 40, hero_img1: 300, hero_img2: 300, hero_img3: 300, hero_img4: 300,
   trust1_t: 50, trust1_s: 90, trust2_t: 50, trust2_s: 90, trust3_t: 50, trust3_s: 90, trust4_t: 50, trust4_s: 90, best_title: 60, all_title: 60,
-  quote_h: 90, quote_p: 300, quote_btn: 40, quote_b1: 40, quote_b2: 40, quote_b3: 40, quote_img: 300, hours: 400, footer_tag: 120, news_blurb: 160, search_ph: 80, whatsapp: 40, facebook: 200, instagram: 200, x: 200, linkedin: 200, youtube: 200, jiji: 200, jumia: 200,
+  quote_h: 90, quote_p: 300, quote_btn: 40, quote_b1: 40, quote_b2: 40, quote_b3: 40, quote_img: 300, hours: 400, footer_tag: 120, news_blurb: 160, search_ph: 80, whatsapp: 40, facebook: 200, instagram: 200, x: 200, linkedin: 200, youtube: 200, jiji: 200,
   faq_about: 1200, faq_ship: 1200, faq_ret: 1200, faq_pay: 1200, faq_bulk: 1200 };
 export function contentGet(c) {
   let j; try { j = JSON.parse(String(cfg(c, 'SITE_CONTENT', ''))); } catch (e) { j = null; }
@@ -322,7 +322,7 @@ export async function contentSave(c, inp) {
     if (k.endsWith('_img') && v !== '' && !imgOk(v)) out({ error: 'A photo path or web address isn’t valid. Use the Upload button, or a path like img/logo.png.' }, 422);
     if (k === 'hours' && v !== '') for (const ln of v.split(/\r?\n/)) if (ln.trim() !== '' && ln.split('|').length < 2) out({ error: 'Opening hours: write each line like  Mon – Fri: | 8:00 AM - 5:00 PM' }, 422);
     if (k === 'whatsapp' && v !== '' && v.replace(/\D/g, '').length < 9) out({ error: 'The WhatsApp number looks too short. Use the international form, like +254 721 373107.' }, 422);
-    if (['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'jiji', 'jumia'].includes(k) && v !== '' && !/^https:\/\/[^\s"'<>]+$/i.test(v)) out({ error: 'The ' + ({ facebook: 'Facebook', instagram: 'Instagram', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube', jiji: 'Jiji', jumia: 'Jumia' }[k]) + ' link must start with https://.' }, 422);
+    if (['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'jiji'].includes(k) && v !== '' && !/^https:\/\/[^\s"'<>]+$/i.test(v)) out({ error: 'The ' + ({ facebook: 'Facebook', instagram: 'Instagram', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube', jiji: 'Jiji' }[k]) + ' link must start with https://.' }, 422);
     o[k] = mbSub(v, 0, len);
   }
   await c.run('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=EXCLUDED.v', ['SITE_CONTENT', JSON.stringify(o)]);
