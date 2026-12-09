@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import api, { page } from './api.mjs';
 import { openDb, saveDb, UPLOAD_DIR, bus } from './lib/store.mjs';
+import { startWorkers } from './lib/modules/channels.mjs';
 
 const PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const PORT = +process.env.PORT || 3000;
@@ -122,5 +123,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => console.log(`Top Tack listening on ${PORT}`));
+if (process.env.CHANNEL_WORKERS !== 'off') startWorkers({ serial, context }); // Gmail inbox, Facebook/Instagram posts and Jumia orders are checked in the background
 const stop = () => { for (const r of clients) { try { r.end(); } catch (e) {} } server.close(async () => { await Promise.allSettled([...pending]); process.exit(0); }); };
 process.on('SIGTERM', stop); process.on('SIGINT', stop);
